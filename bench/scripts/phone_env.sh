@@ -7,7 +7,7 @@
 set -a; . ./versions.env; set +a
 
 BENCH=$PWD
-REAL_HOME=$HOME
+export REAL_HOME=$HOME
 D=${SPRITEBENCH_DIR:-$REAL_HOME/.cache/spritebench-phones}
 GD=${GD_HOME:-$REAL_HOME/gd}
 GODOT=$(readlink -f "$(command -v godot)")

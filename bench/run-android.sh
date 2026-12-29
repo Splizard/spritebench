@@ -216,15 +216,31 @@ for i in $(seq 0 $((napks - 1))); do
     if [ -z "$component" ] || [ "${component#*/}" = "$component" ]; then
         echo "   FAILED: no launchable activity found for $pkg"; rc=1; continue
     fi
-    "${adb[@]}" shell am start -a android.intent.action.MAIN \
-        -c android.intent.category.LAUNCHER -n "$component" >/dev/null 2>&1 || true
+    launch() {
+        "${adb[@]}" shell am start -a android.intent.action.MAIN \
+            -c android.intent.category.LAUNCHER -n "$component" >/dev/null 2>&1 || true
+    }
+    launch
 
     waited=0
+    relaunched=""
     while :; do
         "${adb[@]}" logcat -d -s godot:* >"$log" 2>/dev/null
         grep -q SPRITEBENCH_RESULTS_END "$log" && break
         if ! "${adb[@]}" shell pidof "$pkg" >/dev/null 2>&1 \
                 && [ "$waited" -gt 20 ]; then
+            # Seen once: Android closed the app's window before the engine had
+            # started, and the same APK ran fine the next time. Nothing was
+            # measured then, so it gets one more start; an app that dies later
+            # does not.
+            if [ -z "$relaunched" ] && ! grep -q "OpenGL API" "$log"; then
+                echo "   app closed before the engine started; starting it once more"
+                cp "$log" "${log%.log}.not-started.log"
+                relaunched=1 waited=0
+                launch
+                sleep 5
+                continue
+            fi
             echo "   app exited without producing results (see $log)"
             break
         fi

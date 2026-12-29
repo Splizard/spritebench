@@ -23,7 +23,9 @@ done
 net=none
 [ "$(basename "$0")" = cargo ] && net=host
 
-exec podman run --rm --network "$net" -v "$D:$D" -w "$PWD" \
+# podman keeps its images in the home folder, the real one: with the build's
+# stand-in it would download the image again into that.
+HOME=${REAL_HOME:-$HOME} exec podman run --rm --pull never --network "$net" -v "$D:$D" -w "$PWD" \
     -e HOME="$D/home" -e CARGO_HOME="$D/cache/cargo" -e PYTHONPATH="$D/tools/scons" \
     -e PATH="$D/tools/rust-linux/bin:/usr/local/bin:/usr/bin:/bin" \
     "${env[@]}" "$IMAGE" "${run[@]}" "$@"

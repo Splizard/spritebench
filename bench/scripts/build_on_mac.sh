@@ -66,8 +66,22 @@ libraries() {
         mkdir -p "$p/bin/ios"
         (cd "$p" && "$ODIN_ROOT/odin" build . -build-mode:shared -o:aggressive -out:bin/libgdexample.dylib \
             && "$ODIN_ROOT/odin" build . -build-mode:shared -o:aggressive \
-                -target:darwin_arm64 -subtarget:iphone -out:bin/ios/libgdexample.dylib) ;;
+                -target:darwin_arm64 -subtarget:iphone -minimum-os-version:15.0 -out:bin/ios/libgdexample.dylib) ;;
     esac
+}
+
+# dotnet_for <project>: have Godot build with the SDK of the set. On a Mac it
+# takes /usr/local/share/dotnet before anything in PATH; a global.json is what
+# makes that one hand over to another. And a new SDK's first build prints a
+# line about workloads that Godot reads as part of the project's framework.
+dotnet_for() {
+    export PATH=$DOTNET_ROOT:$PATH DOTNET_SKIP_WORKLOAD_INTEGRITY_CHECK=1
+    printf '{"sdk": {"version": "%s", "rollForward": "disable", "paths": ["%s"]}}\n' \
+        "$DOTNET_VERSION" "$DOTNET_ROOT" >"$1/global.json"
+    local dotnet=/usr/local/share/dotnet/dotnet got
+    [ -x "$dotnet" ] || dotnet=dotnet
+    got=$(cd "$1" && "$dotnet" --version 2>&1)
+    [ "$got" = "$DOTNET_VERSION" ] || { fail "Godot would build with .NET SDK $got, not $DOTNET_VERSION"; return 1; }
 }
 
 ios() {
@@ -79,7 +93,7 @@ ios() {
     rm -rf "$x" "$OUT/unsigned/$l.ipa"; mkdir -p "$x"
     echo "-- extension"
     libraries "$lang" "$p" >>"$log" 2>&1 || { fail "extension (see $log)"; return 1; }
-    [ "$lang" = cs ] && { godot=$MONO; export PATH=$DOTNET_ROOT:$PATH; }
+    if [ "$lang" = cs ]; then godot=$MONO; dotnet_for "$p" || return 1; fi
     # Godot will not lay out the project without a team id; this one means
     # nothing. It must stop there: xcodebuild below is told not to sign.
     sed -i '' -e 's/app_store_team_id="[^"]*"/app_store_team_id="0000000000"/' \
@@ -94,6 +108,15 @@ ios() {
         CODE_SIGNING_ALLOWED=NO BUILD_DIR="$x/build") >>"$log" 2>&1
     app=$x/build/Release-iphoneos/spritebench.app
     [ -d "$app" ] || { fail "no app (see $log)"; return 1; }
+    # Signing is done by hand, so what could stop an app from starting is
+    # looked at before: every library has to be for the phone's iOS.
+    local bin
+    for bin in "$app/spritebench" "$app"/Frameworks/*.framework; do
+        [ -d "$bin" ] && bin=$bin/$(basename "$bin" .framework)
+        [ -f "$bin" ] || continue
+        otool -l "$bin" | awk '/minos/ {split($2, v, "."); if (v[1] > 16) exit 1}' \
+            || { fail "$(basename "$bin") is for a newer iOS than the phone has"; return 1; }
+    done
     mkdir -p "$x/ipa/Payload"
     cp -R "$app" "$x/ipa/Payload/"
     (cd "$x/ipa" && zip -qry "$OUT/unsigned/$l.ipa" Payload) || { fail "zip"; return 1; }
@@ -111,12 +134,15 @@ android_cs() {
     local f; for f in platform-tools/adb build-tools/36.1.0/apksigner java/bin/java; do
         printf '#!/bin/sh\nexit 0\n' >"$sdk/$f"; chmod +x "$sdk/$f"
     done
+    : >"$sdk/debug.keystore"
     printf '%s\n' '[gd_resource type="EditorSettings" format=3]' '' '[resource]' \
         "export/android/android_sdk_path = \"$sdk\"" "export/android/java_sdk_path = \"$sdk/java\"" \
+        "export/android/debug_keystore = \"$sdk/debug.keystore\"" \
+        'export/android/debug_keystore_user = "none"' 'export/android/debug_keystore_pass = "none"' \
         >"$D/godot-mono/editor_data/editor_settings-${GODOT_VERSION%-*}.tres"
     sed -i '' 's/package\/signed=true/package\/signed=false/' "$p/export_presets.cfg"
     rm -f "$apk"
-    export PATH=$DOTNET_ROOT:$PATH
+    dotnet_for "$p" || return 1
     "$MONO" --headless --path "$p" --import >"$log" 2>&1
     "$MONO" --headless --path "$p" --export-release Android "$apk" >>"$log" 2>&1
     [ -f "$apk" ] || { fail "no APK (see $log)"; return 1; }

@@ -34,12 +34,11 @@ fi
 if mode_enabled android; then
     echo "-- building Odin extension (android arm64)"
     mkdir -p "$proj/bin/android"
-    # Odin defaults to Android API 34, newer than the image's NDK r23 ships
-    # sysroot libs for; pin the API level the NDK actually has (24, matching
-    # the other languages' android builds).
+    # Odin refuses anything below API level 29 (Android 10), as it uses ELF
+    # thread-local storage; the other languages are built for 24.
     if (cd "$proj" && ODIN_ANDROID_NDK="${ANDROID_NDK_ROOT:?}" \
             odin build . -build-mode:shared -o:aggressive \
-            -target:linux_arm64 -subtarget:android -minimum-os-version:24 \
+            -target:linux_arm64 -subtarget:android -minimum-os-version:29 \
             -out:bin/android/libgdexample.so) \
             >"$LOGS_DIR/build.odin-android.log" 2>&1; then
         apk=$WORK/build/odin-android/spritebench.apk
