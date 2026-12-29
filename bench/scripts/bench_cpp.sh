@@ -15,10 +15,11 @@ else
     tar -C "$gdcpp" -cf - . | tar -xf - -C "$proj/godot-cpp"
 fi
 
+# godot-cpp v10 requires api_version (no longer inferred from the editor).
 case $BENCH_PLATFORM in
-    macos)   scons_args=(platform=macos arch=arm64) ;;
-    windows) scons_args=(platform=windows arch=x86_64) ;;
-    *)       scons_args=(platform=linux arch=x86_64) ;;
+    macos)   scons_args=(platform=macos arch=arm64 api_version=4.8) ;;
+    windows) scons_args=(platform=windows arch=x86_64 api_version=4.8) ;;
+    *)       scons_args=(platform=linux arch=x86_64 api_version=4.8) ;;
 esac
 echo "-- building godot-cpp extension ($BENCH_PLATFORM release)"
 (cd "$proj" && scons target=template_release "${scons_args[@]}" -j"$(nproc)") \
@@ -37,7 +38,7 @@ if mode_enabled android; then
     # (ignoring ANDROID_NDK_ROOT when ANDROID_HOME is set); point it at the
     # image's NDK explicitly.
     ndk_version=$(basename "${ANDROID_NDK_ROOT:-}")
-    if (cd "$proj" && scons target=template_release platform=android arch=arm64 \
+    if (cd "$proj" && scons target=template_release platform=android arch=arm64 api_version=4.8 \
             ${ndk_version:+ndk_version="$ndk_version"} -j"$(nproc)") \
             >"$LOGS_DIR/build.cpp-android.log" 2>&1; then
         apk=$WORK/build/cpp-android/spritebench.apk
@@ -51,7 +52,7 @@ fi
 if mode_enabled web; then
     echo "-- building godot-cpp extension (web release)"
     if (cd "$proj" && set +u && source /opt/emsdk/emsdk_env.sh >/dev/null 2>&1 \
-            && scons target=template_release platform=web -j"$(nproc)") \
+            && scons target=template_release platform=web api_version=4.8 -j"$(nproc)") \
             >"$LOGS_DIR/build.cpp-web.log" 2>&1; then
         webdir=$WORK/build/cpp-web
         godot_export "$proj" Web "$webdir/index.html"
