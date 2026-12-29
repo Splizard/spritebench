@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Stands in for scons, cargo and odin (build-android.sh links it under those
+# names) and runs the real one, from the benchmark's own folder, in a plain
+# Debian image: they and the Android NDK are built for glibc, which not every
+# Linux has. The folder has the same path inside, so paths need no change.
+set -euo pipefail
+D=${SPRITEBENCH_DIR:?}
+IMAGE=${SPRITEBENCH_GLIBC_IMAGE:-docker.io/library/golang:1.27}
+
+case $(basename "$0") in
+    scons) run=(python3 -m SCons) ;;
+    cargo) run=("$D/tools/rust-linux/bin/cargo") ;;
+    odin)  run=("$D/tools/odin-linux/odin") ;;
+    *) echo "glibc_tool.sh: call it as scons, cargo or odin" >&2; exit 1 ;;
+esac
+
+env=()
+for v in ANDROID_HOME ANDROID_NDK_ROOT ODIN_ROOT ODIN_ANDROID_NDK CARGO_TARGET_DIR \
+         CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER; do
+    [ -n "${!v:-}" ] && env+=(-e "$v=${!v}")
+done
+# Cargo fetches the crates of Cargo.toml; nothing else needs the network.
+net=none
+[ "$(basename "$0")" = cargo ] && net=host
+
+exec podman run --rm --network "$net" -v "$D:$D" -w "$PWD" \
+    -e HOME="$D/home" -e CARGO_HOME="$D/cache/cargo" -e PYTHONPATH="$D/tools/scons" \
+    -e PATH="$D/tools/rust-linux/bin:/usr/local/bin:/usr/bin:/bin" \
+    "${env[@]}" "$IMAGE" "${run[@]}" "$@"

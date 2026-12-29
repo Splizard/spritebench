@@ -55,7 +55,9 @@ while [ $# -gt 0 ]; do
 done
 
 if [ "$NO_BUILD" = 0 ]; then
-    "$ENGINE" build -t "$IMAGE" -f Containerfile .
+    versions=()
+    while IFS= read -r line; do versions+=(--build-arg "$line"); done < <(grep -E '^[A-Z_]+=' versions.env)
+    "$ENGINE" build "${versions[@]}" -t "$IMAGE" -f Containerfile .
 fi
 
 mkdir -p results

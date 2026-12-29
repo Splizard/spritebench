@@ -31,9 +31,13 @@ case $BENCH_PLATFORM in
     windows) scons_args=(platform=windows arch=x86_64 api_version=$api) ;;
     *)       scons_args=(platform=linux arch=x86_64 api_version=$api) ;;
 esac
-echo "-- building godot-cpp extension ($BENCH_PLATFORM release)"
-(cd "$proj" && scons target=template_release "${scons_args[@]}" -j"$(nproc)") \
-    >"$LOGS_DIR/build.cpp.log" 2>&1
+# Only for a run here: the editor that exports for Android or the web merely
+# warns that this machine's own library is missing.
+if mode_enabled headless; then
+    echo "-- building godot-cpp extension ($BENCH_PLATFORM release)"
+    (cd "$proj" && scons target=template_release "${scons_args[@]}" -j"$(nproc)") \
+        >"$LOGS_DIR/build.cpp.log" 2>&1
+fi
 
 godot_import "$proj"
 

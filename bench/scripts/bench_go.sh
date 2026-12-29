@@ -9,6 +9,10 @@ export CGO_ENABLED=1
 export GODOT_BIN=godot
 [ -n "${GODOT_NEXT_PATH_DIR:-}" ] && export PATH=$GODOT_NEXT_PATH_DIR:$PATH
 export GOBIN=$CACHE/gobin
+# gd adds itself to go.mod as a tool of the project, with a plain `go get`,
+# and that moves graphics.gd past the version go.mod names. The gd installed
+# below is the one of that version already.
+export GD_NO_TOOL=1
 
 # Benchmark an alternative Go toolchain (e.g. the compiler.gd fork) by
 # mounting its GOROOT and setting GO_FORK_DIR (see run.sh --go). The fork
@@ -112,45 +116,59 @@ if mode_enabled headless; then
 fi
 
 if mode_enabled android; then
-    # `gd build` for android wants adb + apksigner (it deploys); the device
-    # lives on the host, so build only the LIBRARY with gd (no args +
-    # RUNNING_INSIDE_GODOT short-circuits before it launches the editor;
-    # fastcb overlay still applies) and export the APK with the bench's own
-    # godot flow. gd's android path cross-compiles with zig from GDPATH.
-    echo "-- building graphics.gd extension (android arm64, gd)"
-    # gd resolves godot and zig under GDPATH/bin. The host-mounted ~/gd
-    # carries a MUSL-linked godot editor the (glibc) container can't exec
-    # ("fork/exec: no such file" = missing musl loader), so assemble a
-    # container-local GDPATH: the container's godot-next plus the mounted
-    # zig/libs (zig resolves its own lib dir through the symlink).
-    gdp=$CACHE/gd-android
+    # The way a user gets their APK: `gd build`, which compiles the library
+    # with its zig (fastcb patch included) and has Godot export it in release
+    # mode. It goes on to pack an .aab for the store and asks for a key to sign
+    # that with; there is no answer here and only the APK counts, so what
+    # matters is whether a new one is there afterwards, not how gd ends.
+    # (Not `gd` without arguments, as before: that is the editor's build, with
+    # the code only the editor needs compiled in.)
+    echo "-- building graphics.gd release (gd build, android arm64)"
+    gdp=${GDPATH:-$CACHE/gd-android}
     mkdir -p "$gdp/bin" "$gdp/lib"
-    ln -sf "$(command -v godot)" "$gdp/bin/godot"
-    if [ -n "${GD_MUSL_GDPATH:-}" ] && [ -d "$GD_MUSL_GDPATH" ]; then
-        for f in "$GD_MUSL_GDPATH"/bin/zig*; do [ -e "$f" ] && ln -sf "$f" "$gdp/bin/"; done
-        for f in "$GD_MUSL_GDPATH"/lib/*; do [ -e "$f" ] && ln -sf "$f" "$gdp/lib/"; done
-    fi
-    if (cd "$proj" && RUNNING_INSIDE_GODOT=1 GOOS=android GOARCH=arm64 \
-            GDPATH=$gdp timeout 1800 "$GOBIN/gd") \
-            >"$LOGS_DIR/build.go-android.log" 2>&1 \
-            && [ -f "$proj/graphics/libandroid_arm64.so" ]; then
-        grep -q "without the resident-callback" "$LOGS_DIR/build.go-android.log" && \
-            echo "   WARNING: fastcb runtime patch NOT applied (install a Go toolchain matching go.mod)"
-    else
-        echo "   gd android build failed; falling back to NDK go build (no fastcb)"
-        echo "   (see $LOGS_DIR/build.go-android.log)"
-        if ! (cd "$proj" && CC="$(ndk_cc)" GOOS=android GOARCH=arm64 CGO_ENABLED=1 \
-                go build -buildmode=c-shared -o graphics/libandroid_arm64.so .) \
-                >>"$LOGS_DIR/build.go-android.log" 2>&1; then
-            echo "   FAILED: android build (see $LOGS_DIR/build.go-android.log)"
-            rc=1
+    if [ -z "${GDPATH:-}" ]; then
+        # In the container: its own Godot (the host's may be linked against
+        # another libc) and the host's zig if there is one.
+        ln -sf "$(command -v godot)" "$gdp/bin/godot"
+        if [ -n "${GD_MUSL_GDPATH:-}" ] && [ -d "$GD_MUSL_GDPATH" ]; then
+            for f in "$GD_MUSL_GDPATH"/bin/zig* "$GD_MUSL_GDPATH"/bin/lib; do [ -e "$f" ] && ln -sfn "$f" "$gdp/bin/$(basename "$f")"; done
         fi
     fi
-    if [ -f "$proj/graphics/libandroid_arm64.so" ]; then
-        cp "$BENCH_ASSETS/go-library.gdextension" "$proj/graphics/library.gdextension"
-        godot_import "$proj/graphics"
-        apk=$WORK/build/go-android/spritebench.apk
-        godot_export "$proj/graphics" Android "$apk" && stage_apk graphicsgd "$apk" || rc=1
+    cp "$BENCH_ASSETS/go-library.gdextension" "$proj/graphics/library.gdextension"
+    godot_import "$proj/graphics"
+    rel=$proj/releases/android/arm64/spritebench_graphicsgd.apk
+    rm -f "$rel" "$proj/graphics/libandroid_arm64.so"
+    (cd "$proj" && GOOS=android GOARCH=arm64 GDPATH=$gdp timeout 1800 "$GOBIN/gd" build) \
+        >"$LOGS_DIR/build.go-android.log" 2>&1 </dev/null || true
+    grep -q "without the resident-callback" "$LOGS_DIR/build.go-android.log" && \
+        echo "   WARNING: fastcb runtime patch NOT applied (install a Go toolchain matching go.mod)"
+    if [ -f "$rel" ]; then
+        stage_apk graphicsgd "$rel"
+    else
+        echo "   FAILED: android build (see $LOGS_DIR/build.go-android.log)"
+        rc=1
+    fi
+fi
+
+if mode_enabled ios; then
+    # Unsigned, and without a Mac: gd compiles with zig and links with lld;
+    # Godot only lays out the project. It will not do that without a team id,
+    # which means nothing here: sign-ios.sh signs for the real one.
+    echo "-- building graphics.gd release (gd build, ios arm64)"
+    sed -i 's/app_store_team_id="[^"]*"/app_store_team_id="0000000000"/' "$proj/graphics/export_presets.cfg"
+    rel=$proj/releases/ios/arm64/spritebenchgo.ipa
+    rm -rf "$proj/releases/ios" "$proj/graphics/go.xcframework"
+    (cd "$proj" && GOOS=ios GOARCH=arm64 timeout 1800 "$GOBIN/gd" build) \
+        >"$LOGS_DIR/build.go-ios.log" 2>&1 </dev/null || true
+    grep -q "without the resident-callback" "$LOGS_DIR/build.go-ios.log" && \
+        echo "   WARNING: fastcb runtime patch NOT applied (install a Go toolchain matching go.mod)"
+    if [ -f "$rel" ]; then
+        mkdir -p "$RESULTS_DIR/ipas"
+        cp "$rel" "$RESULTS_DIR/ipas/graphicsgd.ipa"
+        echo "   built graphicsgd.ipa (unsigned)"
+    else
+        echo "   FAILED: ios build (see $LOGS_DIR/build.go-ios.log)"
+        rc=1
     fi
 fi
 

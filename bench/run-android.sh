@@ -10,6 +10,13 @@
 # Android support (swift, musl) score an explicit 0 fps. The APKs bake in
 # --disable-render-loop so the numbers measure per-frame binding overhead,
 # not the phone's GPU.
+#
+# --local builds the APKs with build-android.sh instead of the container, and
+# --built measures the ones that are in the results folder already. A phone on
+# another computer: forward that computer's adb server and name the port,
+#   ssh -fN -L 127.0.0.1:5047:127.0.0.1:5037 <host>
+#   ANDROID_ADB_SERVER_PORT=5047 ./bench/run-android.sh ...
+# (both adb must be of the same version, or one restarts the other's server).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -19,6 +26,8 @@ RUN_NAME=""
 NO_BUILD=""
 TIMEOUT=${BENCH_RUN_TIMEOUT:-900}
 COOLDOWN=30
+COOL_TO=""
+BUILD=container
 REPEATS=1
 GRAPHICS_GD=""
 
@@ -34,10 +43,14 @@ usage: run-android.sh [options]
   --timeout <seconds>         per-run timeout on the device (default 900)
   --cooldown <seconds>        pause between runs to limit thermal throttling
                               carry-over (default 30)
+  --cool-to <degrees C>       after the pause also wait until the battery is no
+                              warmer than this, for ten minutes at most
   --repeats <n>               run the whole set n times, interleaved, so the
                               plot can show the spread (default 1)
   --graphics-gd <path>        benchmark a local graphics.gd checkout (go leg)
   --no-build                  reuse the existing container image
+  --local                     build the APKs without the container
+  --built                     build nothing, measure results/<run-name>/apks
 EOF
     exit 1
 }
@@ -49,10 +62,14 @@ while [ $# -gt 0 ]; do
         --name)     RUN_NAME=$2; shift 2 ;;
         --timeout)  TIMEOUT=$2; shift 2 ;;
         --cooldown) COOLDOWN=$2; shift 2 ;;
+        --cool-to)  COOL_TO=$2; shift 2 ;;
         --repeats)  REPEATS=$2; shift 2 ;;
         --graphics-gd) GRAPHICS_GD=$2; shift 2 ;;
         --no-build) NO_BUILD="--no-build"; shift ;;
+        --local)    BUILD=local; shift ;;
+        --built)    BUILD=none; shift ;;
         -h|--help)  usage ;;
+        *) echo "unknown option: $1"; usage ;;
     esac
 done
 
@@ -77,10 +94,16 @@ pkg_for() {
     esac
 }
 
-echo "== building APKs in the container =="
-build_args=(--langs "$LANGS" --modes android --name "$RUN_NAME")
-[ -n "$GRAPHICS_GD" ] && build_args+=(--graphics-gd "$GRAPHICS_GD")
-./run.sh "${build_args[@]}" $NO_BUILD || true
+case $BUILD in
+    container)
+        echo "== building APKs in the container =="
+        build_args=(--langs "$LANGS" --modes android --name "$RUN_NAME")
+        [ -n "$GRAPHICS_GD" ] && build_args+=(--graphics-gd "$GRAPHICS_GD")
+        ./run.sh "${build_args[@]}" $NO_BUILD || true ;;
+    local)
+        echo "== building APKs here =="
+        ./build-android.sh --langs "$LANGS" --name "$RUN_NAME" || true ;;
+esac
 
 RESULTS=results/$RUN_NAME
 mkdir -p "$RESULTS/logs"
@@ -91,7 +114,42 @@ fi
 
 echo "== device: $("${adb[@]}" shell getprop ro.product.model | tr -d '\r') =="
 "${adb[@]}" shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+# Keep the screen on, and put the owner's setting back however this ends.
+stay_on=$("${adb[@]}" shell settings get global stay_on_while_plugged_in | tr -d '\r')
+restore_phone() {
+    "${adb[@]}" shell settings put global stay_on_while_plugged_in "${stay_on:-0}" >/dev/null 2>&1 || true
+}
+trap restore_phone EXIT
+trap 'exit 130' INT TERM
 "${adb[@]}" shell svc power stayon true >/dev/null 2>&1 || true
+if "${adb[@]}" shell dumpsys window | grep -q 'isKeyguardShowing=true'; then
+    echo "the phone is locked; unlock it and start again" >&2
+    exit 1
+fi
+
+# What the phone was like right before a run: battery temperature in degrees
+# C and percent, Android's thermal status (0: not throttling), screen, power.
+CONDITIONS=$RESULTS/logs/conditions.csv
+[ -f "$CONDITIONS" ] || echo "time,pass,label,battery_c,battery_pct,thermal_status,screen,powered,cooled_s,sprites" >"$CONDITIONS"
+battery_temp() { "${adb[@]}" shell dumpsys battery | tr -d '\r' | awk '/^  temperature:/{printf "%.1f", $2/10}'; }
+phone_state() {
+    "${adb[@]}" shell 'dumpsys battery; dumpsys thermalservice; dumpsys power' | tr -d '\r' | awk '
+        /^  temperature:/ {t=$2/10} /^  level:/ {l=$2}
+        /powered: true/ {p="yes"} /^Thermal Status:/ {h=$3}
+        /mWakefulness=/ {split($0,a,"="); w=a[2]}
+        END {printf "%.1f,%s,%s,%s,%s", t, l, h, w, p==""?"no":p}'
+}
+# Pause between runs; prints the seconds it took.
+cool() {
+    local waited=$COOLDOWN
+    sleep "$COOLDOWN"
+    if [ -n "$COOL_TO" ]; then
+        while awk -v t="$(battery_temp)" -v m="$COOL_TO" 'BEGIN{exit !(t>m)}' && [ "$waited" -lt $((COOLDOWN + 600)) ]; do
+            sleep 15; waited=$((waited + 15))
+        done
+    fi
+    echo "$waited"
+}
 
 # --langs limits the device runs as well as the builds: stale APKs from
 # earlier runs into the same results dir must not re-run (and overwrite
@@ -140,10 +198,13 @@ for i in $(seq 0 $((napks - 1))); do
         rm -f "$csv"
     fi
 
-    [ "$first" = 1 ] || { echo "-- cooldown ${COOLDOWN}s"; sleep "$COOLDOWN"; }
+    cooled=0
+    [ "$first" = 1 ] || cooled=$(cool)
     first=0
 
-    echo "-- running $label on device"
+    state=$(phone_state)
+    echo "-- running $label on device (cooled ${cooled}s; battery C,%,thermal,screen,power: $state)"
+    began=$(date '+%F %T')
     "${adb[@]}" install -r -g "$apk" >/dev/null || { echo "   FAILED: install"; rc=1; continue; }
     "${adb[@]}" logcat -c || true
     # Resolve the exported launcher activity (GodotAppLauncher on Godot 4.6;
@@ -182,15 +243,15 @@ for i in $(seq 0 $((napks - 1))); do
     if python3 ./assets/extract_logcat_results.py "$log" "$row"; then
         cat "$row" >>"$csv"
         rm -f "$row"
+        echo "$began,$pass,$label,$state,$cooled,$(tail -1 "$csv" | cut -d' ' -f1)" >>"$CONDITIONS"
         echo "   ok: $(tail -1 "$csv") -> $(basename "$csv")"
     else
+        echo "$began,$pass,$label,$state,$cooled," >>"$CONDITIONS"
         echo "   FAILED: no results captured (see $log)"
         rc=1
     fi
 done
 done
-
-"${adb[@]}" shell svc power stayon false >/dev/null 2>&1 || true
 
 # User rule: languages that cannot run on this platform score an explicit
 # 0 (sprites) instead of being omitted. (musl is exempt: it's a Linux-only

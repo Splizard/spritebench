@@ -17,8 +17,10 @@ VERSIONS=$ROOT/repo/bench/versions.env
 S=$ROOT/sets/$SET
 DL=$ROOT/dl
 
+# The versions this machine uses; those of other platforms may come and go.
+mine() { grep -E '^[A-Z]' "$1" | grep -vE '^(ANDROID_|ODIN_LINUX|ODIN_MACOS)'; }
 if [ -f "$S/versions.env" ]; then
-    if diff <(grep -E '^[A-Z]' "$S/versions.env") <(grep -E '^[A-Z]' "$VERSIONS"); then
+    if diff <(mine "$S/versions.env") <(mine "$VERSIONS"); then
         exit 0
     fi
     echo "versions.env changed, but SET is still $SET: give the new versions a new SET name" >&2

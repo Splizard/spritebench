@@ -40,20 +40,7 @@ for variant in balanced disengaged; do
 
     if mode_enabled android; then
         echo "-- building rust ($variant, android arm64 release)"
-        # gdext <=0.4.5 (crates.io) fails to register classes on Android:
-        # Godot moves the main-thread ID between InitLevel::Core and Server,
-        # and only gdext master rediscovers it (godot-rust/gdext#1423, fixed
-        # by PR #1574). Build the android lib from a copy pinned to git master
-        # so the desktop builds keep using the released 0.4.5.
-        andr_src=$proj/rust-android
-        if [ ! -d "$andr_src" ]; then
-            cp -r "$proj/rust" "$andr_src"
-            sed -i 's|^godot = ".*"$|godot = { git = "https://github.com/godot-rust/gdext", branch = "master" }|' "$andr_src/Cargo.toml"
-            rm -f "$andr_src/Cargo.lock"
-            # gdext master returns Gd<SceneTree> from get_tree(), not Option.
-            sed -i 's|get_tree().unwrap().quit()|get_tree().quit()|' "$andr_src/src/window.rs"
-        fi
-        if (cd "$andr_src" && CARGO_TARGET_DIR=$CACHE/rust-android-$variant \
+        if (cd "$proj/rust" && CARGO_TARGET_DIR=$CACHE/rust-android-$variant \
                 CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$(ndk_cc)" \
                 cargo build --release --target aarch64-linux-android "${features[@]}") \
                 >"$LOGS_DIR/build.rust-$variant-android.log" 2>&1; then
