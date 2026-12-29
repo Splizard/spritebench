@@ -20,7 +20,14 @@ swiftbin=$(ls -d "$(cygpath -u "$LOCALAPPDATA")/Programs/Swift/Toolchains/"*/usr
 mingw=""
 [ -x "$ROOT/mingw64/bin/gcc.exe" ] && mingw="$ROOT/mingw64/bin"
 
-export PATH="$ROOT/bin:$ROOT/odin${mingw:+:$mingw}${pydir:+:$pydir:$pydir/Scripts}${swiftbin:+:$swiftbin}:$HOME/.cargo/bin:$(cygpath -u "$LOCALAPPDATA")/Microsoft/WinGet/Links:$PATH"
+# The rustup proxies in ~/.cargo/bin are symlinks that fail with "Permission
+# denied" here, so use the real toolchain binaries first (cargo finds rustc
+# through PATH). No rust-toolchain pin exists in spritebench_rust, and
+# `cargo +nightly` is only used by the web branch, not headless windows.
+rustbin="$HOME/.rustup/toolchains/stable-x86_64-pc-windows-msvc/bin"
+[ -x "$rustbin/cargo.exe" ] && [ -x "$rustbin/rustc.exe" ] || rustbin=""
+
+export PATH="$ROOT/bin:$ROOT/odin${mingw:+:$mingw}${pydir:+:$pydir:$pydir/Scripts}${swiftbin:+:$swiftbin}${rustbin:+:$rustbin}:$HOME/.cargo/bin:$(cygpath -u "$LOCALAPPDATA")/Microsoft/WinGet/Links:$PATH"
 
 export BENCH_PLATFORM=windows
 export BENCH_MODES=headless

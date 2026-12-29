@@ -65,7 +65,13 @@ else
     # The repo's go.sum is maintained against a go.work workspace, so resolve
     # modules fresh in the work copy; gd comes from the go.mod-pinned version.
     echo "-- resolving go modules + gd tool"
-    (cd "$proj" && go mod tidy && go get graphics.gd/cmd/gd && go install graphics.gd/cmd/gd) \
+    # `go get` with no version means @upgrade: it would move graphics.gd
+    # off the go.mod pin to whatever release is newest (today's needs a
+    # newer Go than the toolchain selected above). Pin the tool build to
+    # the version go.mod already requires.
+    (cd "$proj" && go mod tidy \
+        && gdver=$(go list -m -f '{{.Version}}' graphics.gd) \
+        && go get "graphics.gd/cmd/gd@$gdver" && go install graphics.gd/cmd/gd) \
         >"$LOGS_DIR/build.go-tidy.log" 2>&1
 fi
 
