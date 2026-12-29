@@ -40,8 +40,9 @@ run)
         || { echo "install failed:"; tail -5 "$tmp/install.txt"; exit 1; } >&2
     pymobiledevice3 developer dvt launch --udid "$UDID" "$bundle --disable-render-loop" >"$tmp/launch.txt" 2>&1 </dev/null \
         || { echo "launch failed:"; tail -8 "$tmp/launch.txt"; exit 1; } >&2
-    # No run is over within half a minute; leave the phone alone until then.
-    waited=30; sleep 30
+    # Looking for the result is work for the phone too: leave it alone for as
+    # long as no run can be over.
+    waited=50; sleep 50
     until afcclient -u "$UDID" --container "$bundle" get Documents/spritebench_results.csv "$tmp/r.csv" >/dev/null 2>&1 && [ -s "$tmp/r.csv" ]; do
         [ "$waited" -lt "$limit" ] || { echo "no result after ${limit}s" >&2; break; }
         sleep 10; waited=$((waited + 10))

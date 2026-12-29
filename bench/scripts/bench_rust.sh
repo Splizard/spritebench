@@ -60,6 +60,10 @@ for variant in balanced disengaged; do
                "$proj/godot/bin/android/librust.so"
             sed -i 's#^android\.\(debug\|release\)\.arm64 =.*#android.\1.arm64 = "res://bin/android/librust.so"#' \
                 "$proj/godot/spritebench.gdextension"
+            # A name of its own, so that both can stay installed on the phone.
+            id=com.spritebench.rust
+            [ "$variant" = balanced ] || id+=$variant
+            sed -i "s#^package/unique_name=.*#package/unique_name=\"$id\"#" "$proj/godot/export_presets.cfg"
             godot_import "$proj/godot"
             apk=$WORK/build/rust-$variant-android/spritebench.apk
             godot_export "$proj/godot" Android "$apk" && stage_apk "rust$variant" "$apk" || rc=1

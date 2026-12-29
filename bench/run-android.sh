@@ -86,7 +86,8 @@ pkg_for() {
     case "$1" in
         gds)                       echo com.spritebench.gdscript ;;
         cpp)                       echo com.spritebench.cpp ;;
-        rustbalanced|rustdisengaged) echo com.spritebench.rust ;;
+        rustbalanced)              echo com.spritebench.rust ;;
+        rustdisengaged)            echo com.spritebench.rustdisengaged ;;
         cs)                        echo com.spritebench.cs ;;
         odin)                      echo com.spritebench.odin ;;
         graphicsgd)                echo com.example.spritebench_graphicsgd ;;
@@ -116,7 +117,15 @@ echo "== device: $("${adb[@]}" shell getprop ro.product.model | tr -d '\r') =="
 "${adb[@]}" shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
 # Keep the screen on, and put the owner's setting back however this ends.
 stay_on=$("${adb[@]}" shell settings get global stay_on_while_plugged_in | tr -d '\r')
+installed=()
+stream=""
 restore_phone() {
+    [ -z "$stream" ] || kill "$stream" 2>/dev/null || true
+    local p
+    for p in ${installed[@]+"${installed[@]}"}; do
+        "${adb[@]}" shell am force-stop "$p" >/dev/null 2>&1 || true
+        "${adb[@]}" uninstall "$p" >/dev/null 2>&1 || true
+    done
     "${adb[@]}" shell settings put global stay_on_while_plugged_in "${stay_on:-0}" >/dev/null 2>&1 || true
 }
 trap restore_phone EXIT
@@ -126,6 +135,20 @@ if "${adb[@]}" shell dumpsys window | grep -q 'isKeyguardShowing=true'; then
     echo "the phone is locked; unlock it and start again" >&2
     exit 1
 fi
+
+# An app stays installed for all passes: Android checks every install, and after
+# a few of the same app that took minutes.
+install_app() {
+    local p=$1 apk=$2 try
+    case " ${installed[*]-} " in *" $p "*) return 0 ;; esac
+    for try in 1 2; do
+        if timeout 300 "${adb[@]}" install -r -g "$apk" >/dev/null; then
+            installed+=("$p"); return 0
+        fi
+        echo "   install failed or hung (try $try)"
+    done
+    return 1
+}
 
 # What the phone was like right before a run: battery temperature in degrees
 # C and percent, Android's thermal status (0: not throttling), screen, power.
@@ -198,6 +221,7 @@ for i in $(seq 0 $((napks - 1))); do
         rm -f "$csv"
     fi
 
+    install_app "$pkg" "$apk" || { echo "   FAILED: install $label"; rc=1; continue; }
     cooled=0
     [ "$first" = 1 ] || cooled=$(cool)
     first=0
@@ -205,7 +229,6 @@ for i in $(seq 0 $((napks - 1))); do
     state=$(phone_state)
     echo "-- running $label on device (cooled ${cooled}s; battery C,%,thermal,screen,power: $state)"
     began=$(date '+%F %T')
-    "${adb[@]}" install -r -g "$apk" >/dev/null || { echo "   FAILED: install"; rc=1; continue; }
     "${adb[@]}" logcat -c || true
     # Resolve the exported launcher activity (GodotAppLauncher on Godot 4.6;
     # the name varies across versions) and start it directly. Godot's main
@@ -220,40 +243,44 @@ for i in $(seq 0 $((napks - 1))); do
         "${adb[@]}" shell am start -a android.intent.action.MAIN \
             -c android.intent.category.LAUNCHER -n "$component" >/dev/null 2>&1 || true
     }
+    # One open stream instead of asking again and again: reading the log every
+    # few seconds is work for the phone too, and a burst of it can make frames
+    # late just when the phone has lowered its clock.
+    "${adb[@]}" logcat -s 'godot:*' >"$log" 2>/dev/null &
+    stream=$!
     launch
 
     waited=0
     relaunched=""
-    while :; do
-        "${adb[@]}" logcat -d -s godot:* >"$log" 2>/dev/null
-        grep -q SPRITEBENCH_RESULTS_END "$log" && break
-        if ! "${adb[@]}" shell pidof "$pkg" >/dev/null 2>&1 \
-                && [ "$waited" -gt 20 ]; then
+    while ! grep -q SPRITEBENCH_RESULTS_END "$log"; do
+        if [ $((waited % 20)) = 0 ] && [ "$waited" -gt 0 ] \
+                && ! "${adb[@]}" shell pidof "$pkg" >/dev/null 2>&1; then
+            grep -q SPRITEBENCH_RESULTS_END "$log" && break
             # Seen once: Android closed the app's window before the engine had
             # started, and the same APK ran fine the next time. Nothing was
             # measured then, so it gets one more start; an app that dies later
             # does not.
             if [ -z "$relaunched" ] && ! grep -q "OpenGL API" "$log"; then
                 echo "   app closed before the engine started; starting it once more"
-                cp "$log" "${log%.log}.not-started.log"
-                relaunched=1 waited=0
+                relaunched=1
                 launch
-                sleep 5
-                continue
+            else
+                echo "   app exited without producing results (see $log)"
+                break
             fi
-            echo "   app exited without producing results (see $log)"
-            break
         fi
         if [ "$waited" -ge "$TIMEOUT" ]; then
             echo "   timeout after ${TIMEOUT}s"
             break
         fi
-        sleep 5
-        waited=$((waited + 5))
+        sleep 2
+        waited=$((waited + 2))
     done
+    kill "$stream" 2>/dev/null || true
+    wait "$stream" 2>/dev/null || true
+    stream=""
 
     "${adb[@]}" shell am force-stop "$pkg" >/dev/null 2>&1 || true
-    "${adb[@]}" uninstall "$pkg" >/dev/null 2>&1 || true
 
     row=$RESULTS/.row.$$.csv
     if python3 ./assets/extract_logcat_results.py "$log" "$row"; then
