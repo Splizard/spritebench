@@ -21,6 +21,7 @@ TIMEOUT=""
 REPEATS=""
 RUN_NAME=""
 GRAPHICS_GD=""
+LATEST=0
 SETUP_ONLY=0
 NO_SETUP=0
 
@@ -37,6 +38,7 @@ usage: run-windows.sh [options]
   --timeout <seconds>                            per-run timeout (default 1800)
   --name <run-name>                              results dir name (default <timestamp>-windows);
                                                  reuse a name to merge results across platforms
+  --latest                                     use the latest-version set ($ROOT/latest)
   --setup-only                                   provision the machine and exit
   --no-setup                                     skip the (idempotent) provisioning step
 EOF
@@ -48,6 +50,7 @@ while [ $# -gt 0 ]; do
         --host)       HOST=$2; shift 2 ;;
         --langs)      LANGS=$2; shift 2 ;;
         --graphics-gd) GRAPHICS_GD=$2; shift 2 ;;
+    --latest) LATEST=1; shift ;;
         --repeats)    REPEATS=$2; shift 2 ;;
         --timeout)    TIMEOUT=$2; shift 2 ;;
         --name)       RUN_NAME=$2; shift 2 ;;
@@ -118,6 +121,7 @@ echo "== launching benchmark on $HOST =="
     [ -n "${GODOT_BIN:-}" ]          && printf 'set GODOT_BIN=%s\r\n' "$GODOT_BIN"
     [ -n "${GD_NO_FASTCB:-}" ]    && printf 'set GD_NO_FASTCB=%s\r\n' "$GD_NO_FASTCB"
     [ -n "${GD_NO_FASTENTRY:-}" ] && printf 'set GD_NO_FASTENTRY=%s\r\n' "$GD_NO_FASTENTRY"
+    [ "$LATEST" = 1 ] && printf 'set "BENCH_LATEST=1"\r\n'
     # Forward slashes so git-bash and the go toolchain both accept the path.
     [ -n "$GRAPHICS_GD" ] && printf 'set GRAPHICS_GD_DIR=%%USERPROFILE:\\=/%%/spritebench-bench/graphics.gd\r\n'
     printf '"C:\\Program Files\\Git\\bin\\bash.exe" "%%USERPROFILE%%\\spritebench-bench\\repo\\bench\\scripts\\run_windows_remote.sh"\r\n'

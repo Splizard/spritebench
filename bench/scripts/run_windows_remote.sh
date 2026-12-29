@@ -52,4 +52,29 @@ export BENCH_CACHE=$ROOT/cache
 export GODOT_CPP_CACHE=$ROOT/cache/godot-cpp
 export RESULTS_DIR=$ROOT/results/${BENCH_RUN_NAME:?BENCH_RUN_NAME not set}
 
+
+# Latest-version set, provisioned side by side under $ROOT/latest (see
+# bench/scripts/setup_windows_latest.sh): Godot 4.8, Go 1.27.5, Rust
+# 1.101.0, Odin dev-2026-12a, Swift 6.4.4, .NET 10.0.405. Selected with
+# BENCH_LATEST=1 (run-windows.sh --latest); the default paths above are
+# untouched.
+if [ "${BENCH_LATEST:-}" = 1 ]; then
+    L=$ROOT/latest
+    lrust="$HOME/.rustup/toolchains/1.101.0-x86_64-pc-windows-msvc/bin"
+    for f in "$L/bin/godot" "$L/bin/godot-mono" "$L/go-godot-shim/godot.exe" \
+             "$L/go/go/bin/go.exe" "$L/odin-x/dist/odin.exe" "$L/dotnet/dotnet.exe" \
+             "$lrust/cargo.exe" "$lrust/rustc.exe"; do
+        [ -f "$f" ] || { echo "BENCH_LATEST: missing $f" >&2; exit 1; }
+    done
+    export PATH="$L/bin:$L/odin-x/dist:$L/go/go/bin:$L/dotnet:$lrust:$PATH"
+    export GOTOOLCHAIN=local   # also skips bench_go.sh's ~/sdk override
+    export GODOT_NEXT_PATH_DIR="$L/go-godot-shim"
+    unset ODIN_ROOT GOROOT
+    export WORK=$ROOT/work-latest BENCH_CACHE=$ROOT/cache-latest
+    export GODOT_CPP_CACHE=$ROOT/cache-latest/godot-cpp
+    echo "== BENCH_LATEST"
+    godot --version; godot-mono --version; go version; rustc --version
+    odin version; swift --version | head -1; dotnet --version
+fi
+
 exec bash "$ROOT/repo/bench/scripts/entrypoint.sh"
