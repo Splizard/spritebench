@@ -82,13 +82,14 @@ if [ "${BENCH_LATEST:-}" = 1 ]; then
     # platforms twice. Hide the older one's Platforms dir for this run
     # only, and restore it when the entrypoint exits.
     SW_PLATFORM_DIR="$(cygpath -u "$LOCALAPPDATA")/Programs/Swift/Platforms"
+    mkdir -p "$ROOT/latest/Platforms-disabled"
     for d in "$SW_PLATFORM_DIR"/6.3.3 "$SW_PLATFORM_DIR"/6.3.2; do
-        [ -d "$d" ] && mv "$d" "$d.disabled-latest"
+        [ -d "$d" ] && mv "$d" "$ROOT/latest/Platforms-disabled/"
     done
     bash "$ROOT/repo/bench/scripts/entrypoint.sh"
     rc=$?
-    for d in "$SW_PLATFORM_DIR"/*.disabled-latest; do
-        [ -d "$d" ] && mv "$d" "${d%.disabled-latest}"
+    for d in "$ROOT/latest/Platforms-disabled"/*/; do
+        [ -d "$d" ] && mv "$d" "$SW_PLATFORM_DIR/"
     done
     exit $rc
 fi
