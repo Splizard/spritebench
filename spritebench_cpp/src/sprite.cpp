@@ -14,7 +14,7 @@ void Sprite::_ready() {
 	
 	Ref<RandomNumberGenerator> rng = memnew(RandomNumberGenerator);
 	rng->randomize();
-	angle = rng->randf_range(0.0, Math_TAU);
+	angle = rng->randf_range(0.0, Math::TAU);
 	speed = rng->randf_range(100.0, 600.0);
 
 	window_size = get_window()->get_size();
@@ -26,6 +26,6 @@ void Sprite::_process(double delta) {
 	position += Vector2(Math::cos(angle), Math::sin(angle)) * speed * delta;
 	set_position(position);
 	
-	angle = (position.x < size2.x || position.x > window_size.x - size2.x) ? Math_PI - angle : angle;
+	angle = (position.x < size2.x || position.x > window_size.x - size2.x) ? Math::PI - angle : angle;
 	angle = (position.y < size2.y || position.y > window_size.y - size2.y) ? -angle : angle;
 }
