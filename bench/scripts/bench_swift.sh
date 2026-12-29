@@ -25,7 +25,12 @@ fi
 echo "-- building SwiftGodot extension (release, first build takes a while)"
 # -no-verify-emitted-module-interface: SwiftGodot's library-evolution
 # interface fails verification on Linux (upstream issue), but builds fine.
-(cd "$proj" && swift build -c release \
+# Swift 6.4's new default build system reads every version under Swift's
+# Platforms folder and stops when it finds two, so a second installed
+# toolchain breaks it. The previous build system does not.
+build_system=()
+[ "$BENCH_PLATFORM" = windows ] && build_system=(--build-system native)
+(cd "$proj" && swift build -c release "${build_system[@]}" \
     --package-path swift_godot_game \
     --scratch-path "$CACHE/swift-scratch" \
     -Xswiftc -no-verify-emitted-module-interface) \

@@ -70,6 +70,14 @@ if [ "${BENCH_LATEST:-}" = 1 ]; then
     export GOTOOLCHAIN=local   # also skips bench_go.sh's ~/sdk override
     export GODOT_NEXT_PATH_DIR="$L/go-godot-shim"
     unset ODIN_ROOT GOROOT
+    # Swift finds its runtime DLLs through PATH, and the user PATH lists the
+    # older 6.3.3 runtime first. SwiftPM compiles Package.swift to an exe and
+    # runs it; with the wrong DLLs that exe dies with 0xC0000139 (entry point
+    # not found), reported only as "Missing or empty JSON output from
+    # manifest compilation". Put the runtime of the same version first.
+    lswift="$(cygpath -u "$LOCALAPPDATA")/Programs/Swift"
+    export PATH="$lswift/Toolchains/6.4.4+Asserts/usr/bin:$lswift/Runtimes/6.4.4/usr/bin:$PATH"
+    export SDKROOT="$(cygpath -w "$lswift/Platforms/6.4.4/Windows.platform/Developer/SDKs/Windows.sdk")"
     export WORK=$ROOT/work-latest BENCH_CACHE=$ROOT/cache-latest
     export GODOT_CPP_CACHE=$L/cache/godot-cpp
     echo "== BENCH_LATEST"
@@ -77,20 +85,4 @@ if [ "${BENCH_LATEST:-}" = 1 ]; then
     odin version; swift --version | head -1; dotnet --version
 fi
 
-if [ "${BENCH_LATEST:-}" = 1 ]; then
-    # Two Swift toolchains side by side makes SwiftPM register the same
-    # platforms twice. Hide the older one's Platforms dir for this run
-    # only, and restore it when the entrypoint exits.
-    SW_PLATFORM_DIR="$(cygpath -u "$LOCALAPPDATA")/Programs/Swift/Platforms"
-    mkdir -p "$ROOT/latest/Platforms-disabled"
-    for d in "$SW_PLATFORM_DIR"/6.3.3 "$SW_PLATFORM_DIR"/6.3.2; do
-        [ -d "$d" ] && mv "$d" "$ROOT/latest/Platforms-disabled/"
-    done
-    bash "$ROOT/repo/bench/scripts/entrypoint.sh"
-    rc=$?
-    for d in "$ROOT/latest/Platforms-disabled"/*/; do
-        [ -d "$d" ] && mv "$d" "$SW_PLATFORM_DIR/"
-    done
-    exit $rc
-fi
 exec bash "$ROOT/repo/bench/scripts/entrypoint.sh"
