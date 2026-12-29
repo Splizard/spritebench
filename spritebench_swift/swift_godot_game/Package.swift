@@ -16,7 +16,7 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/migueldeicaza/SwiftGodot", revision: "d485324806b28f7567adf1f977acc9640d74a9dd"  // SwiftGodot v0.99.2),
+        .package(url: "https://github.com/migueldeicaza/SwiftGodot", revision: "d485324806b28f7567adf1f977acc9640d74a9dd"),  // SwiftGodot v0.99.2
     ],
     targets: [
         .target(
