@@ -179,7 +179,7 @@ impl Main {
             // and pull it off the device via AFC.
             let dir = godot::classes::Os::singleton().get_user_data_dir();
             std::fs::write(format!("{dir}/spritebench_results.csv"), &line).ok();
-            self.base_mut().get_tree().unwrap().quit();
+            self.base_mut().get_tree().quit();
             return;
         }
 
@@ -189,14 +189,14 @@ impl Main {
             godot_print!("SPRITEBENCH_RESULTS_BEGIN");
             godot_print!("{}", line.trim_end());
             godot_print!("SPRITEBENCH_RESULTS_END");
-            self.base_mut().get_tree().unwrap().quit();
+            self.base_mut().get_tree().quit();
             return;
         }
 
         if let Ok(output_path) = std::env::var("SPRITEBENCH_OUTPUT") {
             if !output_path.is_empty() {
                 std::fs::write(&output_path, &line).expect("failed to write benchmark output");
-                self.base_mut().get_tree().unwrap().quit();
+                self.base_mut().get_tree().quit();
                 return;
             }
         }
