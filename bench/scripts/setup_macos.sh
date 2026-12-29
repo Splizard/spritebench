@@ -7,12 +7,11 @@
 set -euo pipefail
 
 # Keep these in sync with the ARGs in bench/Containerfile.
-GODOT_VERSION=4.6-stable
-GODOT_NEXT_VERSION=4.7-stable
+GODOT_VERSION=4.8-stable
 DOTNET_CHANNEL=10.0
 TOXIN_COMMIT=9b4652e
 GD_CLASSES_COMMIT=958d411
-GODOT_CPP_COMMIT=60b5a4196de8442b43b32ba68ebe1e79cfcb762f
+GODOT_CPP_COMMIT=7d69bf214ce5f4bd2a75ce9047f606bdd536e679
 
 ROOT=${SPRITEBENCH_MAC_ROOT:-$HOME/spritebench-bench}
 mkdir -p "$ROOT/bin" "$ROOT/godot" "$ROOT/cache" "$ROOT/work" "$ROOT/results"
@@ -36,7 +35,7 @@ fi
 
 # SwiftGodot main needs a newer Swift than Xcode ships; install the same
 # swift.org release the container pins into the user's toolchains dir.
-SWIFT_VERSION=6.3.2
+SWIFT_VERSION=6.4.4
 echo "-- swift ${SWIFT_VERSION} toolchain"
 if [ ! -d "$HOME/Library/Developer/Toolchains/swift-${SWIFT_VERSION}-RELEASE.xctoolchain" ]; then
     curl -fsSLo /tmp/swift.pkg \
@@ -78,7 +77,6 @@ fetch_godot() {
 }
 fetch_godot "Godot_v${GODOT_VERSION}_macos.universal.zip"          godot      godot
 fetch_godot "Godot_v${GODOT_VERSION}_mono_macos.universal.zip"     godot-mono godot-mono
-fetch_godot "Godot_v${GODOT_NEXT_VERSION}_macos.universal.zip"     godot-next godot-next
 
 # fetch_templates <version> <tpz_name> <dest_subdir>
 # Extract just the macOS template archive from a .tpz into the editor's
@@ -96,10 +94,8 @@ fetch_templates() {
     fi
 }
 TVER="$(echo "$GODOT_VERSION" | tr - .)"
-TNVER="$(echo "$GODOT_NEXT_VERSION" | tr - .)"
 fetch_templates "$GODOT_VERSION"      "Godot_v${GODOT_VERSION}_export_templates.tpz"      "$TVER"
 fetch_templates "$GODOT_VERSION"      "Godot_v${GODOT_VERSION}_mono_export_templates.tpz" "$TVER.mono"
-fetch_templates "$GODOT_NEXT_VERSION" "Godot_v${GODOT_NEXT_VERSION}_export_templates.tpz" "$TNVER"
 
 # iOS export templates (the editor consumes ios.zip directly, still zipped).
 # Fetched separately from fetch_templates: the template dirs already exist on

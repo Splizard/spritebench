@@ -7,12 +7,11 @@ $ErrorActionPreference = "Continue"
 $ProgressPreference = "SilentlyContinue"
 
 # Keep these in sync with the ARGs in bench/Containerfile.
-$GODOT_VERSION = "4.6-stable"
-$GODOT_NEXT_VERSION = "4.7-stable"
-$ODIN_VERSION = "dev-2026-07a"
+$GODOT_VERSION = "4.8-stable"
+$ODIN_VERSION = "dev-2026-12a"
 $TOXIN_COMMIT = "9b4652e"
 $GD_CLASSES_COMMIT = "958d411"
-$GODOT_CPP_COMMIT = "60b5a4196de8442b43b32ba68ebe1e79cfcb762f"
+$GODOT_CPP_COMMIT = "7d69bf214ce5f4bd2a75ce9047f606bdd536e679"
 
 $ROOT = "$env:USERPROFILE\spritebench-bench"
 foreach ($d in "bin", "godot", "cache", "work", "results") {
@@ -100,11 +99,10 @@ function FetchGodot($zip, $sub, $exeGlob) {
 }
 FetchGodot "Godot_v${GODOT_VERSION}_win64.exe.zip"      "godot"      "Godot_*win64.exe"
 FetchGodot "Godot_v${GODOT_VERSION}_mono_win64.zip"     "godot-mono" "Godot_*win64.exe"
-FetchGodot "Godot_v${GODOT_NEXT_VERSION}_win64.exe.zip" "godot-next" "Godot_*win64.exe"
 
 # bash-style shims (no extension, LF endings) so the shared bench scripts
 # can invoke godot/godot-mono/godot-next by name from git-bash.
-foreach ($pair in @(@("godot", "godot"), @("godot-mono", "godot-mono"), @("godot-next", "godot-next"))) {
+foreach ($pair in @(@("godot", "godot"), @("godot-mono", "godot-mono"))) {
     $sub, $name = $pair
     $exePath = Get-Content "$ROOT\godot\$sub\editor-path.txt" -ErrorAction SilentlyContinue
     if ($exePath) {
@@ -131,10 +129,8 @@ function FetchTemplates($ver, $tpz, $sub) {
     Remove-Item -Recurse -Force "$env:TEMP\godot-t", "$env:TEMP\godot-t.zip" -ErrorAction SilentlyContinue
 }
 $TVER = $GODOT_VERSION -replace "-", "."
-$TNVER = $GODOT_NEXT_VERSION -replace "-", "."
 FetchTemplates $GODOT_VERSION "Godot_v${GODOT_VERSION}_export_templates.tpz" $TVER
 FetchTemplates $GODOT_VERSION "Godot_v${GODOT_VERSION}_mono_export_templates.tpz" "$TVER.mono"
-FetchTemplates $GODOT_NEXT_VERSION "Godot_v${GODOT_NEXT_VERSION}_export_templates.tpz" $TNVER
 
 Log "odin $ODIN_VERSION"
 if (-not (Test-Path "$ROOT\odin\odin.exe")) {

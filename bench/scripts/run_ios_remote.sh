@@ -41,16 +41,16 @@ case $LANG in
     gdscript) : ;;  # pure GDScript, no native extension
     go)
         export GOWORK=off
-        # graphics.gd tracks upstream Godot; make `godot` resolve to 4.7 for
-        # the gd tool's export step.
-        mkdir -p "$ROOT/go-godot-shim"; ln -sf "$ROOT/bin/godot-next" "$ROOT/go-godot-shim/godot"
+        # the gd tool's export step needs `godot` on PATH (it resolves the
+        # 4.8 editor via the symlink).
+        mkdir -p "$ROOT/go-godot-shim"; ln -sf "$ROOT/bin/godot" "$ROOT/go-godot-shim/godot"
         export PATH="$ROOT/go-godot-shim:$ROOT/bin:$PATH"
         export GOBIN=$ROOT/cache/gobin
         # The fastcb runtime overlay cannot apply to a toolchain the go
         # command auto-downloads into the module cache (go refuses -overlay
         # replacements there). Prefer a real sdk install, as bench_go.sh does.
         if [ -z "${GOTOOLCHAIN:-}" ]; then
-            sdkgo=$(ls -d "$HOME"/sdk/go1.26*/bin 2>/dev/null | sort -V | tail -1)
+            sdkgo=$(ls -d "$HOME"/sdk/go1.27*/bin 2>/dev/null | sort -V | tail -1)
             if [ -n "$sdkgo" ] && [ -x "$sdkgo/go" ]; then
                 echo "-- [go] using $("$sdkgo/go" version) from $sdkgo"
                 export PATH=$sdkgo:$PATH
@@ -82,7 +82,9 @@ case $LANG in
             ( cd "$PROJ" && GOOS=ios GOARCH=arm64 "$GOBIN/gd" build ) >>"$LOG" 2>&1 \
                 || fail "gd ios build (see $LOG)"
         else
-            ( cd "$PROJ" && go get graphics.gd/cmd/gd && go install graphics.gd/cmd/gd \
+            ( cd "$PROJ" && go mod tidy \
+                && gdver=$(go list -m -f '{{.Version}}' graphics.gd) \
+                && go get "graphics.gd/cmd/gd@$gdver" && go install graphics.gd/cmd/gd \
                 && GOOS=ios GOARCH=arm64 "$GOBIN/gd" build ) >>"$LOG" 2>&1 \
                 || fail "gd ios build (see $LOG)"
         fi

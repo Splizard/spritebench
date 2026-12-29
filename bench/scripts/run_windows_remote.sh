@@ -19,6 +19,20 @@ swiftbin=$(ls -d "$(cygpath -u "$LOCALAPPDATA")/Programs/Swift/Toolchains/"*/usr
 # mingw gcc for cgo (the Go graphics.gd build). $ROOT is already a unix path.
 mingw=""
 [ -x "$ROOT/mingw64/bin/gcc.exe" ] && mingw="$ROOT/mingw64/bin"
+# gd only needs zig for a Windows build when CC is unset (native builds use
+# the system C compiler); exporting CC keeps it off the zig version check.
+[ -n "$mingw" ] && export CC=gcc
+
+# gd looks up `godot` and checks its version; $ROOT/bin only has an
+# extensionless `godot` shim. Give bench_go a dir whose `godot.exe` is
+# the 4.8 editor, via its GODOT_NEXT_PATH_DIR hook. It must be a real
+# .exe: Go's exec.LookPath on Windows only finds PATHEXT extensions, so
+# an extensionless shell shim is invisible to it.
+if [ -f "$ROOT/godot/godot/Godot_v4.8-stable_win64.exe" ]; then
+    mkdir -p "$ROOT/go-godot-shim"
+    cp -n "$ROOT/godot/godot/Godot_v4.8-stable_win64.exe" "$ROOT/go-godot-shim/godot.exe"
+    export GODOT_NEXT_PATH_DIR="$ROOT/go-godot-shim"
+fi
 
 # The rustup proxies in ~/.cargo/bin are symlinks that fail with "Permission
 # denied" here, so use the real toolchain binaries first (cargo finds rustc

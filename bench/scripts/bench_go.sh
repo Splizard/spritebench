@@ -6,10 +6,7 @@ proj=$WORK/spritebench_go
 rc=0
 export GOWORK=off
 export CGO_ENABLED=1
-# graphics.gd tracks upstream Godot; use the newer editor for this benchmark,
-# including for the `gd` tool's own PATH lookup of "godot".
-export GODOT_BIN=godot-next
-[ -d /opt/godot-next-path ] && export PATH=/opt/godot-next-path:$PATH
+export GODOT_BIN=godot
 [ -n "${GODOT_NEXT_PATH_DIR:-}" ] && export PATH=$GODOT_NEXT_PATH_DIR:$PATH
 export GOBIN=$CACHE/gobin
 
@@ -36,11 +33,11 @@ fi
 # auto-downloads into the module cache (go refuses -overlay replacements
 # there) — which is what happens when the PATH go is older than go.mod's
 # directive. If a real sdk toolchain (golang.org/dl shim layout) matching
-# gd's go1.26 requirement is installed, select it directly.
+# gd's go1.27 requirement is installed, select it directly.
 if [ -z "${GO_FORK_DIR:-}" ] && [ -z "${GOTOOLCHAIN:-}" ]; then
     # `|| true`: an empty glob makes ls exit non-zero, which under
     # `set -o pipefail` would abort the script (the 2>/dev/null hides why).
-    sdkgo=$(ls -d "$HOME"/sdk/go1.26*/bin 2>/dev/null | sort -V | tail -1 || true)
+    sdkgo=$(ls -d "$HOME"/sdk/go1.27*/bin 2>/dev/null | sort -V | tail -1 || true)
     if [ -n "$sdkgo" ] && [ -x "$sdkgo/go" ]; then
         echo "-- using $("$sdkgo/go" version) from $sdkgo"
         export PATH=$sdkgo:$PATH
@@ -72,7 +69,7 @@ else
     (cd "$proj" && go mod tidy \
         && gdver=$(go list -m -f '{{.Version}}' graphics.gd) \
         && go get "graphics.gd/cmd/gd@$gdver" && go install graphics.gd/cmd/gd) \
-        >"$LOGS_DIR/build.go-tidy.log" 2>&1
+        >"$LOGS_DIR/build.go-tidy.log" 2>&1 || { echo "   FAILED: go modules (see $LOGS_DIR/build.go-tidy.log)"; exit 1; }
 fi
 
 if mode_enabled headless; then

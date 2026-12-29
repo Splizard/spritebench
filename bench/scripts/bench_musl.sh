@@ -24,8 +24,7 @@ export CGO_ENABLED=1
 # auto-downloaded into GOMODCACHE cannot be overlaid, so force the local
 # toolchain (the container's Go must be >= go.mod's `go` directive).
 export GOTOOLCHAIN=local
-export GODOT_BIN=godot-next
-export PATH=/opt/godot-next-path:$PATH
+export GODOT_BIN=godot
 # gd needs zig + libgodot.musl.amd64.a under GDPATH. The offline container
 # can't download them, so run.sh mounts the host's provisioned ~/gd and points
 # GD_MUSL_GDPATH at it; fall back to the cache dir otherwise.
@@ -50,7 +49,9 @@ else
     # The repo's go.sum is maintained against a go.work workspace, so resolve
     # modules fresh in the work copy; gd comes from the go.mod-pinned version.
     echo "-- resolving go modules + gd tool"
-    (cd "$proj" && go mod tidy && go get graphics.gd/cmd/gd && go install graphics.gd/cmd/gd) \
+    (cd "$proj" && go mod tidy \
+        && gdver=$(go list -m -f '{{.Version}}' graphics.gd) \
+        && go get "graphics.gd/cmd/gd@$gdver" && go install graphics.gd/cmd/gd) \
         >"$LOGS_DIR/build.musl-tidy.log" 2>&1
 fi
 

@@ -108,7 +108,13 @@ for pass in $(seq 1 "$BENCH_REPEATS"); do
         echo
         echo "######## pass $pass/$BENCH_REPEATS ########"
     fi
-    for lang in $BENCH_LANGS; do
+    # Alternate the language order each pass so a hot machine does not
+    # always tax the same languages (thermal throttling is one-sided).
+    langs=$BENCH_LANGS
+    if [ $((pass % 2)) -eq 0 ]; then
+        langs=$(printf '%s\n' $BENCH_LANGS | tac | tr '\n' ' ')
+    fi
+    for lang in $langs; do
         script=$SCRIPT_DIR/bench_${lang}.sh
         if [ ! -f "$script" ]; then
             echo "!! unknown language: $lang (no $script)"

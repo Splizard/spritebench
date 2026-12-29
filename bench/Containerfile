@@ -1,16 +1,15 @@
 FROM docker.io/library/ubuntu:24.04
 
 # Toolchain versions. Bump these to test newer toolchains.
-ARG GODOT_VERSION=4.6-stable
+ARG GODOT_VERSION=4.8-stable
 # Newer Godot used by the graphics.gd (Go) benchmark, which tracks upstream.
-ARG GODOT_NEXT_VERSION=4.7-stable
 # Must be >= the `go` directive in spritebench_go/go.mod and graphics.gd/go.mod.
 # If the base Go is older, `go` auto-downloads the required toolchain into
 # GOMODCACHE, which then becomes GOROOT and breaks the musl runtime overlay
 # ("Files beneath GOMODCACHE must not be replaced").
-ARG GO_VERSION=1.26.1
-ARG SWIFT_VERSION=6.3.2
-ARG ODIN_VERSION=dev-2026-07a
+ARG GO_VERSION=1.27.5
+ARG SWIFT_VERSION=6.4.4
+ARG ODIN_VERSION=dev-2026-12a
 ARG DOTNET_CHANNEL=10.0
 # Emscripten used for the C++/Rust web builds. For GDExtension web builds this
 # should ideally match the version the Godot web templates were built with.
@@ -19,8 +18,8 @@ ARG EMSDK_VERSION=latest
 ARG TOXIN_COMMIT=9b4652e
 ARG GD_CLASSES_COMMIT=958d411
 # The commit the spritebench_cpp/godot-cpp submodule pins (master targets the
-# next Godot dev version and will not load in the 4.6 editor).
-ARG GODOT_CPP_COMMIT=60b5a4196de8442b43b32ba68ebe1e79cfcb762f
+# next Godot dev version and will not load in the 4.8 editor).
+ARG GODOT_CPP_COMMIT=7d69bf214ce5f4bd2a75ce9047f606bdd536e679
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -64,22 +63,6 @@ RUN set -eux; \
         'templates/android_debug.apk' 'templates/android_release.apk' \
         -d "/root/.local/share/godot/export_templates/${TVER}.mono"; \
     rm tm.tpz
-
-# Godot editor + Linux templates for GODOT_NEXT_VERSION (used by the Go
-# benchmark; graphics.gd tracks upstream Godot) -----------------------------
-RUN set -eux; cd /tmp; \
-    curl -fsSLo godot-next.zip "https://github.com/godotengine/godot/releases/download/${GODOT_NEXT_VERSION}/Godot_v${GODOT_NEXT_VERSION}_linux.x86_64.zip"; \
-    unzip -q godot-next.zip -d /opt/godot; \
-    ln -s "/opt/godot/Godot_v${GODOT_NEXT_VERSION}_linux.x86_64" /usr/local/bin/godot-next; \
-    rm godot-next.zip; \
-    TVER="$(echo "${GODOT_NEXT_VERSION}" | tr - .)"; \
-    mkdir -p "/root/.local/share/godot/export_templates/${TVER}"; \
-    curl -fsSLo tn.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_NEXT_VERSION}/Godot_v${GODOT_NEXT_VERSION}_export_templates.tpz"; \
-    unzip -q -j tn.tpz 'templates/linux_debug.x86_64' 'templates/linux_release.x86_64' \
-        -d "/root/.local/share/godot/export_templates/${TVER}"; \
-    rm tn.tpz; \
-    mkdir -p /opt/godot-next-path; \
-    ln -s /usr/local/bin/godot-next /opt/godot-next-path/godot
 
 # Chromium headless shell (for the web benchmarks) --------------------------
 RUN set -eux; \
@@ -173,7 +156,7 @@ RUN set -eux; \
 # Android export templates, debug keystore, and the editor settings Godot
 # needs to sign APK exports headlessly.
 RUN set -eux; \
-    for V in "${GODOT_VERSION}" "${GODOT_NEXT_VERSION}"; do \
+    for V in "${GODOT_VERSION}"; do \
         TVER="$(echo "$V" | tr - .)"; \
         mkdir -p "/root/.local/share/godot/export_templates/${TVER}"; \
         curl -fsSLo /tmp/t.tpz "https://github.com/godotengine/godot/releases/download/${V}/Godot_v${V}_export_templates.tpz"; \
@@ -186,7 +169,7 @@ RUN set -eux; \
         -keyalg RSA -keysize 2048 -validity 10000 \
         -dname "CN=Android Debug,O=Android,C=US"; \
     mkdir -p /root/.config/godot; \
-    for E in 4.6 4.7; do \
+    for E in 4.8; do \
         printf '%s\n' \
             '[gd_resource type="EditorSettings" format=3]' \
             '' \
