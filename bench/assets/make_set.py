@@ -96,6 +96,8 @@ def chart(out, device):
     ax.set_yticks(range(len(rows)),
                   [r["language"] for r in rows], fontsize=10.5, color=ink)
     ax.invert_yaxis()
+    if any(int(r["max"]) == 0 for r in rows):  # no bar there to make room for it
+        ax.set_ylim(len(rows) - 0.5, -0.5)
     ax.set_xlim(0, top * 1.12)
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
     ax.tick_params(axis="x", colors=soft, labelsize=9, length=0)
