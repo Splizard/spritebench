@@ -95,6 +95,15 @@ if mode_enabled headless; then
             NATIVE_BIN=$proj/$rel
         fi
         chmod +x "$NATIVE_BIN" 2>/dev/null || true
+        # A mingw-built DLL imports the mingw runtime; copy it beside the
+        # exe or the engine fails with Error 126 (module not found).
+        if [ "$BENCH_PLATFORM" = windows ]; then
+            for dll in libgcc_s_seh-1.dll libwinpthread-1.dll libstdc++-6.dll; do
+                for d in "$HOME/spritebench-bench/mingw64/bin" "$HOME/mingw64/bin"; do
+                    [ -f "$d/$dll" ] && cp -n "$d/$dll" "$(dirname "$NATIVE_BIN")/" && break
+                done
+            done
+        fi
         run_native "$NATIVE_BIN" graphicsgd go || rc=1
     else
         echo "   FAILED: gd build (see $LOGS_DIR/build.go.log)"
