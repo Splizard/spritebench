@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Turn benchmark runs into one results folder that can be committed.
 
-  make_set.py <out-dir> <platform> <run-dir>[:lang,lang...] ...
+  make_set.py [--on "<device>"] <out-dir> <platform> <run-dir>[:lang,lang...] ...
+
+--on names the device in the chart's title (default: the platform).
 
 Each run dir is a bench/results/<run-name>. A language's numbers come from the
 first run that lists it (no list: every language in the run). Passes of a
 language that an earlier run already supplied are kept as well, marked "check"
 instead of "result": they tell whether two sessions are comparable. No pass is
 ever left out.
+
+A result of just "0" is a language that cannot run on the platform at all. It
+stays a 0 in the tables, and the chart says so instead of drawing nothing.
 
 Writes passes.csv (every pass), summary.csv (median and range) and chart.svg,
 which is drawn from summary.csv and passes.csv as written."""
@@ -39,7 +44,8 @@ def collect(platform, specs):
             use = "result" if taken.get(lang) == run else "check"
             with open(path) as f:
                 for n, line in enumerate((l for l in f if l.strip()), 1):
-                    sprites, target, fps = line.split()
+                    # a bare 0: cannot run here (see mark_unsupported in common.sh)
+                    sprites, target, fps = line.split() if line.strip() != "0" else ("0", "", "")
                     rows.append([platform, name, run, n, sprites, target, fps, use])
     return rows
 
@@ -59,7 +65,7 @@ def write(path, header, rows):
         w.writerows(rows)
 
 
-def chart(out, platform):
+def chart(out, device):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -77,6 +83,10 @@ def chart(out, platform):
     top = max(int(r["max"]) for r in rows)
     for y, r in enumerate(rows):
         med, lo, hi = int(r["median"]), int(r["min"]), int(r["max"])
+        if hi == 0:
+            ax.annotate("0: cannot run on this device", (0, y), xytext=(8, 0), textcoords="offset points",
+                        va="center", color=soft, fontsize=10)
+            continue
         ax.barh(y, med, height=0.55, color=blue, zorder=2)
         ax.plot([lo, hi], [y, y], color=ink, lw=1.2, zorder=3)
         mine = [int(p["sprites"]) for p in passes if p["language"] == r["language"]]
@@ -95,9 +105,11 @@ def chart(out, platform):
     for side in ("top", "right", "bottom"):
         ax.spines[side].set_visible(False)
     ax.spines["left"].set_color("#bbbbbb")
-    counts = sorted({int(r["passes"]) for r in rows})
+    counts = sorted({int(r["passes"]) for r in rows if int(r["max"]) > 0})
+    targets = {p["target_fps"] for p in passes if p["target_fps"]}
+    fps = targets.pop() if len(targets) == 1 else sys.exit(f"different frame rates in one chart: {targets}")
     n = "/".join(map(str, counts))
-    fig.text(0.012, 0.975, f"Sprites held at 60 fps on {platform.capitalize()}", fontsize=14,
+    fig.text(0.012, 0.975, f"Sprites held at {fps} fps on {device}", fontsize=14,
              fontweight="bold", color=ink, va="top")
     fig.text(0.012, 0.975 - 0.30 / fig.get_figheight(),
              f"More is better. Bar and number: median of {n} passes. Dots: each pass; line: lowest to highest.",
@@ -108,16 +120,19 @@ def chart(out, platform):
 
 
 def main():
-    if len(sys.argv) < 4:
+    args, device = sys.argv[1:], ""
+    if args[:1] == ["--on"]:
+        device, args = args[1], args[2:]
+    if len(args) < 3:
         sys.exit(__doc__)
-    out, platform, specs = sys.argv[1], sys.argv[2], sys.argv[3:]
+    out, platform, specs = args[0], args[1], args[2:]
     os.makedirs(out, exist_ok=True)
     rows = collect(platform, specs)
     write(os.path.join(out, "passes.csv"),
           ["platform", "language", "run", "pass", "sprites", "target_fps", "fps_at_max", "use"], rows)
     write(os.path.join(out, "summary.csv"),
           ["platform", "language", "median", "min", "max", "passes", "run", "use"], summarise(rows))
-    chart(out, platform)
+    chart(out, device or platform.capitalize())
 
 
 if __name__ == "__main__":
