@@ -73,7 +73,10 @@ How it works
   `SPRITEBENCH_RESULTS_BEGIN`/`END` markers. The runner serves each web export
   locally (with cross-origin isolation headers) and loads it in
   `chrome-headless-shell`, scraping the console log.
-- All toolchains are pinned via build args in the `Containerfile`
+- For Windows, `versions.env` names every tool version. Each set of versions gets
+  a folder of its own on the machine, installed on the first run that needs it;
+  a new machine needs `run-windows.sh --setup` once before that.
+- All other toolchains are pinned via build args in the `Containerfile`
   (Godot 4.6, Go, Rust stable+nightly, .NET, Swift, Odin + Toxin bindings,
   emsdk, godot-cpp).
 

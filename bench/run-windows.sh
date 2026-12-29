@@ -3,12 +3,14 @@
 #
 #   ./bench/run-windows.sh
 #
-# Syncs the repo to the Windows box, provisions toolchains on first run
-# (winget/bootstrappers via an elevated scheduled task: MSVC Build Tools,
-# rust, dotnet, python+scons, swift, odin, Godot editors + templates), runs
+# Syncs the repo to the Windows box, installs the tool versions named in
+# versions.env into a folder of their own if they are not there yet, runs
 # every implementation natively (headless) through the shared bench scripts
 # under git-bash, then pulls the CSVs back into bench/results/<run-name>/
 # and plots them. Requires passwordless ssh to an admin account.
+#
+# A new machine first needs --setup, once: MSVC Build Tools, rustup,
+# python+scons and mingw, through an elevated scheduled task.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -21,9 +23,7 @@ TIMEOUT=""
 REPEATS=""
 RUN_NAME=""
 GRAPHICS_GD=""
-LATEST=0
-SETUP_ONLY=0
-NO_SETUP=0
+SETUP=0
 
 usage() {
     cat <<'EOF'
@@ -38,9 +38,7 @@ usage: run-windows.sh [options]
   --timeout <seconds>                            per-run timeout (default 1800)
   --name <run-name>                              results dir name (default <timestamp>-windows);
                                                  reuse a name to merge results across platforms
-  --latest                                     use the latest-version set ($ROOT/latest)
-  --setup-only                                   provision the machine and exit
-  --no-setup                                     skip the (idempotent) provisioning step
+  --setup                                        prepare a new machine (once), then exit
 EOF
     exit 1
 }
@@ -50,12 +48,10 @@ while [ $# -gt 0 ]; do
         --host)       HOST=$2; shift 2 ;;
         --langs)      LANGS=$2; shift 2 ;;
         --graphics-gd) GRAPHICS_GD=$2; shift 2 ;;
-    --latest) LATEST=1; shift ;;
         --repeats)    REPEATS=$2; shift 2 ;;
         --timeout)    TIMEOUT=$2; shift 2 ;;
         --name)       RUN_NAME=$2; shift 2 ;;
-        --setup-only) SETUP_ONLY=1; shift ;;
-        --no-setup)   NO_SETUP=1; shift ;;
+        --setup)      SETUP=1; shift ;;
         -h|--help)    usage ;;
         *) echo "unknown option: $1"; usage ;;
     esac
@@ -63,7 +59,7 @@ done
 
 [ -n "$HOST" ] || { echo "no Windows host configured: set SPRITEBENCH_WIN_HOST in bench/.env or pass --host"; exit 1; }
 RUN_NAME=${RUN_NAME:-$(date +%Y%m%d-%H%M%S)-windows}
-SSH=(ssh -o BatchMode=yes "$HOST")
+SSH=(ssh -q -o BatchMode=yes "$HOST")
 
 # The remote user profile dir, from the Windows side.
 PROFILE=$("${SSH[@]}" 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')
@@ -92,8 +88,8 @@ if [ -n "$GRAPHICS_GD" ]; then
         | "${SSH[@]}" "cd /d \"$ROOT_WIN\" && (if exist graphics.gd rmdir /s /q graphics.gd) && mkdir graphics.gd && tar -xzf - -C graphics.gd"
 fi
 
-if [ "$NO_SETUP" = 0 ]; then
-    echo "== provisioning (idempotent, runs as an elevated scheduled task) =="
+if [ "$SETUP" = 1 ]; then
+    echo "== preparing the machine (idempotent, runs as an elevated scheduled task) =="
     # Delete the previous setup.log first: otherwise the wait below sees the
     # last run's "setup complete" and returns before the new setup even runs.
     "${SSH[@]}" "del /q \"$ROOT_WIN\\setup.log\" 2>nul & copy /y \"$ROOT_WIN\\repo\\bench\\scripts\\setup_windows.ps1\" \"$ROOT_WIN\\setup_windows.ps1\" >nul && schtasks /Create /TN spritebench-setup /TR \"$ROOT_WIN\\setup-task.cmd\" /SC ONCE /ST 23:59 /RL HIGHEST /F >nul && schtasks /Run /TN spritebench-setup" 2>/dev/null || true
@@ -106,8 +102,8 @@ if [ "$NO_SETUP" = 0 ]; then
         case "$out" in *"setup complete"*) echo "   $out"; break ;; esac
         sleep 60
     done
+    exit 0
 fi
-[ "$SETUP_ONLY" = 1 ] && exit 0
 
 echo "== launching benchmark on $HOST =="
 {
@@ -115,13 +111,8 @@ echo "== launching benchmark on $HOST =="
     [ -n "$LANGS" ]   && printf 'set BENCH_LANGS=%s\r\n' "$LANGS"
     [ -n "$TIMEOUT" ] && printf 'set BENCH_RUN_TIMEOUT=%s\r\n' "$TIMEOUT"
     [ -n "$REPEATS" ] && printf 'set BENCH_REPEATS=%s\r\n' "$REPEATS"
-    # The engine has to match whatever the other platforms ran, or the numbers
-    # pulled back cannot be put beside them: 4.6 and 4.7 differ on this
-    # workload by more than most of the languages differ from each other.
-    [ -n "${GODOT_BIN:-}" ]          && printf 'set GODOT_BIN=%s\r\n' "$GODOT_BIN"
     [ -n "${GD_NO_FASTCB:-}" ]    && printf 'set GD_NO_FASTCB=%s\r\n' "$GD_NO_FASTCB"
     [ -n "${GD_NO_FASTENTRY:-}" ] && printf 'set GD_NO_FASTENTRY=%s\r\n' "$GD_NO_FASTENTRY"
-    [ "$LATEST" = 1 ] && printf 'set "BENCH_LATEST=1"\r\n'
     # Forward slashes so git-bash and the go toolchain both accept the path.
     [ -n "$GRAPHICS_GD" ] && printf 'set GRAPHICS_GD_DIR=%%USERPROFILE:\\=/%%/spritebench-bench/graphics.gd\r\n'
     printf '"C:\\Program Files\\Git\\bin\\bash.exe" "%%USERPROFILE%%\\spritebench-bench\\repo\\bench\\scripts\\run_windows_remote.sh"\r\n'
@@ -169,7 +160,7 @@ fi
 echo "== plotting =="
 cp assets/plot.py "results/$RUN_NAME/plot.py" 2>/dev/null || true
 if python3 -c 'import seaborn, pandas, matplotlib' 2>/dev/null; then
-    (cd "results/$RUN_NAME" && MPLBACKEND=Agg python3 plot.py)
+    (cd "results/$RUN_NAME" && MPLBACKEND=Agg python3 -W ignore plot.py)
 else
     echo "no plotting stack available locally; run plot.py in results/$RUN_NAME later"
 fi
