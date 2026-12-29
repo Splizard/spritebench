@@ -162,7 +162,9 @@ run_native() {
         rm -f "$csv"
     fi
     local out=$WORK/.spritebench_out.$$.csv
-    rm -f "$out"
+    # The log too: wait_for_output looks for load errors in it from the first
+    # moment on, and would find those of an earlier run under the same name.
+    rm -f "$out" "$log"
     echo "-- running $label (native headless, $BENCH_PLATFORM)${BENCH_REPEATS:+ pass $pass/$BENCH_REPEATS}"
     # exec so $! is the game's actual PID, not a wrapper's.
     (cd "$(dirname "$bin")" && SPRITEBENCH_OUTPUT="$out" exec "$bin" --headless >"$log" 2>&1) &

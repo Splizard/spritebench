@@ -22,23 +22,33 @@ if [ "$BENCH_PLATFORM" = macos ]; then
     fi
 fi
 
-echo "-- building SwiftGodot extension (release, first build takes a while)"
-# -no-verify-emitted-module-interface: SwiftGodot's library-evolution
-# interface fails verification on Linux (upstream issue), but builds fine.
-# Swift 6.4's new default build system reads every version under Swift's
-# Platforms folder and stops when it finds two, so a second installed
-# toolchain breaks it. The previous build system does not.
-build_system=()
-[ "$BENCH_PLATFORM" = windows ] && build_system=(--build-system native)
-(cd "$proj" && swift build -c release "${build_system[@]}" \
-    --package-path swift_godot_game \
-    --scratch-path "$CACHE/swift-scratch" \
-    -Xswiftc -no-verify-emitted-module-interface) \
-    >"$LOGS_DIR/build.swift.log" 2>&1
+# Built once per compiler and source: on Windows a second `swift build`
+# compiles all of SwiftGodot again (35 minutes) although nothing changed.
+built=$CACHE/swift-scratch/.built
+want=$({ swift --version 2>/dev/null; cd "$proj/swift_godot_game"; cat Package.swift Sources/*/*.swift; } | sha256sum)
+if [ "$(cat "$built" 2>/dev/null)" = "$want" ]; then
+    echo "-- SwiftGodot extension already built"
+else
+    echo "-- building SwiftGodot extension (release, first build takes a while)"
+    rm -f "$built"
+    # -no-verify-emitted-module-interface: SwiftGodot's library-evolution
+    # interface fails verification on Linux (upstream issue), but builds fine.
+    # --build-system native: Swift 6.4's new default reads every version under
+    # Swift's Platforms folder and stops when it finds two (Windows, older
+    # Swift still installed). The previous one does not, and it is the one that
+    # puts its output where the copy below looks.
+    (cd "$proj" && swift build -c release --build-system native \
+        --package-path swift_godot_game \
+        --scratch-path "$CACHE/swift-scratch" \
+        -Xswiftc -no-verify-emitted-module-interface) \
+        >"$LOGS_DIR/build.swift.log" 2>&1
+    echo "$want" >"$built"
+fi
 
 # Populate both the release and debug bin dirs with the release build: the
 # editor performing the export loads the .debug gdextension entries, and on
 # macOS a missing dylib crashes the export.
+[ "$BENCH_PLATFORM" = windows ] && rt=$(ls -d "$(cygpath -u "$LOCALAPPDATA")"/Programs/Swift/Runtimes/${SWIFT_VERSION:-*}/usr/bin | sort | tail -1)
 for target in release debug; do
     bindir=$proj/addons/swift_godot_extension/bin/$triple/$target
     mkdir -p "$bindir"
@@ -48,8 +58,7 @@ for target in release debug; do
     if [ "$BENCH_PLATFORM" = windows ]; then
         # The Swift runtime is not part of Windows; SpriteBenchSwift.dll fails
         # to load (Error 126) without swiftCore/Foundation/etc. beside it.
-        rt=$(ls -d "$(cygpath -u "$LOCALAPPDATA")"/Programs/Swift/Runtimes/*/usr/bin 2>/dev/null | sort | tail -1)
-        [ -n "$rt" ] && cp "$rt"/*.dll "$bindir/" 2>/dev/null || true
+        cp "$rt"/*.dll "$bindir/"
     fi
 done
 
@@ -67,6 +76,11 @@ if mode_enabled headless; then
         cp "$CACHE/swift-scratch/$triple/release/${libprefix}SwiftGodot.$libext" \
            "$app/Contents/Frameworks/" 2>/dev/null || true
         codesign -f -s - --deep "$app" >/dev/null 2>&1 || true
+    fi
+    if [ "$BENCH_PLATFORM" = windows ]; then
+        # The export takes along SpriteBenchSwift.dll and SwiftGodot.dll only,
+        # and Godot does not search PATH for what those need in turn.
+        cp "$rt"/*.dll "$(dirname "$NATIVE_BIN")/"
     fi
     if [ "$BENCH_PLATFORM" = linux ]; then
         # The extension needs the Swift runtime and its sibling
