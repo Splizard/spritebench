@@ -1,0 +1,41 @@
+platform,language,run,pass,sprites,target_fps,fps_at_max,use
+windows,C++,latest-20261229,1,36329,60,60.0,result
+windows,C++,latest-20261229,2,32960,60,61.26,result
+windows,C++,latest-20261229,3,33985,60,67.2,result
+windows,C++,latest-20261229,4,37500,60,57.93,result
+windows,C++,latest-20261229,5,36562,60,60.0,result
+windows,Odin,latest-20261229,1,35157,60,60.00,result
+windows,Odin,latest-20261229,2,34571,60,60.00,result
+windows,Odin,latest-20261229,3,35937,60,58.56,result
+windows,Odin,latest-20261229,4,35157,60,60.00,result
+windows,Odin,latest-20261229,5,35625,60,58.46,result
+windows,Go,latest-20261229,1,26954,60,60.00,result
+windows,Go,latest-20261229,2,27812,60,59.56,result
+windows,Go,latest-20261229,3,26368,60,60.00,result
+windows,Go,latest-20261229,4,26368,60,60.00,result
+windows,Go,latest-20261229,5,22852,60,61.68,result
+windows,C#,latest-20261229,1,24024,60,60.00,result
+windows,C#,latest-20261229,2,24610,60,57.26,result
+windows,C#,latest-20261229,3,25937,60,57.52,result
+windows,C#,latest-20261229,4,24610,60,60.00,result
+windows,C#,latest-20261229,5,25625,60,59.03,result
+windows,Rust (disengaged),latest-20261229,1,22812,60,60.00,result
+windows,Rust (disengaged),latest-20261229,2,22812,60,58.42,result
+windows,Rust (disengaged),latest-20261229,3,23125,60,57.89,result
+windows,Rust (disengaged),latest-20261229,4,23125,60,57.54,result
+windows,Rust (disengaged),latest-20261229,5,21875,60,60.00,result
+windows,Rust (balanced),latest-20261229,1,15519,60,57.13,result
+windows,Rust (balanced),latest-20261229,2,19843,60,57.00,result
+windows,Rust (balanced),latest-20261229,3,17343,60,60.00,result
+windows,Rust (balanced),latest-20261229,4,14843,60,60.00,result
+windows,Rust (balanced),latest-20261229,5,14421,60,62.72,result
+windows,GDScript,latest-20261229,1,12891,60,58.04,result
+windows,GDScript,latest-20261229,2,12772,60,59.63,result
+windows,GDScript,latest-20261229,3,12497,60,63.75,result
+windows,GDScript,latest-20261229,4,12968,60,71.04,result
+windows,GDScript,latest-20261229,5,14062,60,58.26,result
+windows,Swift,latest-20261229-swift,1,21387,60,57.25,result
+windows,Swift,latest-20261229-swift,2,22187,60,60.00,result
+windows,Swift,latest-20261229-swift,3,19227,60,68.57,result
+windows,Swift,latest-20261229-swift,4,19776,60,64.86,result
+windows,Swift,latest-20261229-swift,5,21875,60,60.00,result
