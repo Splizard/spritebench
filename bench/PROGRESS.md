@@ -15,8 +15,13 @@ Versions: `versions.env` and the project files it names. Results:
 
 **Windows, next run**: set the versions and a new `SET` name in `versions.env`,
 then `./run-windows.sh --repeats 5`. The numbers above came from the scripts before
-that change; the new ones have only had a dry run with stand-in tools, not a run on
-the Surface.
+that change. The new ones ran on the Surface on 30 December: they installed the
+whole set and measured Swift at 21,680, 22,500 and 22,187, in line with the set.
+Not yet tried through them: the other seven languages, and building Swift from
+nothing (its build was copied in).
+
+After a new set is unpacked, wait some ten minutes before measuring. Windows
+indexes the new files, and a pass during that gave 15,933.
 
 What each other platform still needs, found by reading the scripts; none of it was run.
 
