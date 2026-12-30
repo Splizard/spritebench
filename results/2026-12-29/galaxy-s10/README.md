@@ -18,11 +18,6 @@ charged.
 
 Swift's 0 means that it cannot run here: SwiftGodot has no Android version.
 
-**Go's number is with a graphics.gd that is not published yet**, and which calls the
-`Process` of neighbouring nodes from a list of its own, in a project without GDScript.
-In the other languages Godot calls each node. The benchmark's Go code is the same.
-With the version of the rest of the set Go held 21,973; see "Go's two versions".
-
 **Below 20,000 the order is not reliable on this phone**, and Rust (disengaged) is
 clearly too low; see "How to read it".
 

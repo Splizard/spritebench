@@ -15,11 +15,6 @@ out. Mac mini (M4, 4 fast and 6 slow cores, 16 GB), macOS 27.0.1, headless.
 | Swift | **80,860** | 79,375 | 83,204 |
 | GDScript | **70,313** | 70,313 | 75,000 |
 
-**Go's number is with a graphics.gd that is not published yet**, and which calls the
-`Process` of neighbouring nodes from a list of its own, in a project without GDScript.
-In the other languages Godot calls each node. The benchmark's Go code is the same.
-With the version of the rest of the set Go held 136,250; see "Go's two versions".
-
 ![Chart](chart.svg)
 
 `passes.csv` has every pass, `summary.csv` the table above. Both and the chart

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Turn benchmark runs into one results folder that can be committed.
 
-  make_set.py [--on "<device>"] [--note "<text>"] <out-dir> <platform> <run-dir>[:lang,lang...] ...
+  make_set.py [--on "<device>"] <out-dir> <platform> <run-dir>[:lang,lang...] ...
 
---on names the device in the chart's title (default: the platform), and --note is
-put below it, for what somebody who only sees the chart has to know.
+--on names the device in the chart's title (default: the platform).
 
 Each run dir is a bench/results/<run-name>. A language's numbers come from the
 first run that lists it (no list: every language in the run). Passes of a
@@ -69,7 +68,7 @@ def write(path, header, rows):
         w.writerows(rows)
 
 
-def chart(out, device, note=""):
+def chart(out, device):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -82,7 +81,7 @@ def chart(out, device, note=""):
 
     ink, soft, grid, blue = "#191919", "#666666", "#e4e4e4", "#257de0"
     plt.rcParams.update({"font.family": "sans-serif", "svg.fonttype": "none", "svg.hashsalt": "spritebench"})
-    fig, ax = plt.subplots(figsize=(9, 0.52 * len(rows) + 1.7 + (0.2 if note else 0)))
+    fig, ax = plt.subplots(figsize=(9, 0.52 * len(rows) + 1.7))
     fig.patch.set_facecolor("white")
     top = max(int(r["max"]) for r in rows)
     for y, r in enumerate(rows):
@@ -120,21 +119,15 @@ def chart(out, device, note=""):
     fig.text(0.012, 0.975 - 0.30 / fig.get_figheight(),
              f"More is better. Bar and number: median of {n} passes. Dots: each pass; line: lowest to highest.",
              fontsize=9.5, color=soft, va="top")
-    if note:
-        fig.text(0.012, 0.975 - 0.50 / fig.get_figheight(), note, fontsize=9.5, color=soft, va="top")
-    fig.tight_layout(rect=(0, 0, 1, 1 - (0.75 if note else 0.55) / fig.get_figheight()))
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.55 / fig.get_figheight()))
     fig.savefig(os.path.join(out, "chart.svg"), metadata={"Date": None})
     return fig
 
 
 def main():
-    args, device, note = sys.argv[1:], "", ""
-    while args[:1] in (["--on"], ["--note"]):
-        if args[0] == "--on":
-            device = args[1]
-        else:
-            note = args[1]
-        args = args[2:]
+    args, device = sys.argv[1:], ""
+    if args[:1] == ["--on"]:
+        device, args = args[1], args[2:]
     if len(args) < 3:
         sys.exit(__doc__)
     out, platform, specs = args[0], args[1], args[2:]
@@ -144,7 +137,7 @@ def main():
           ["platform", "language", "run", "pass", "sprites", "target_fps", "fps_at_max", "use"], rows)
     write(os.path.join(out, "summary.csv"),
           ["platform", "language", "median", "min", "max", "passes", "run", "use"], summarise(rows))
-    chart(out, device or platform.capitalize(), note)
+    chart(out, device or platform.capitalize())
 
 
 if __name__ == "__main__":

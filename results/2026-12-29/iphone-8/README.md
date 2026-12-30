@@ -18,11 +18,6 @@ out. iPhone 8 (iPhone10,1), iOS 16.7.16, plugged in and fully charged.
 Swift's 0 means that it cannot run here: SwiftGodot needs iOS 17, and the
 iPhone 8 stops at iOS 16.
 
-**Go's number is with a graphics.gd that is not published yet**, and which calls the
-`Process` of neighbouring nodes from a list of its own, in a project without GDScript.
-In the other languages Godot calls each node. The benchmark's Go code is the same.
-With the version of the rest of the set Go held 43,360; see "Go's two versions".
-
 ![Chart](chart.svg)
 
 `passes.csv` has every pass, `summary.csv` the table above. Both and the chart
