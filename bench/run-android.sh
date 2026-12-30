@@ -151,9 +151,10 @@ install_app() {
 }
 
 # What the phone was like right before a run: battery temperature in degrees
-# C and percent, Android's thermal status (0: not throttling), screen, power.
+# C and percent, Android's thermal status (0: not throttling), screen, power,
+# and how busy the processor was with nothing of ours running.
 CONDITIONS=$RESULTS/logs/conditions.csv
-[ -f "$CONDITIONS" ] || echo "time,pass,label,battery_c,battery_pct,thermal_status,screen,powered,cooled_s,sprites" >"$CONDITIONS"
+[ -f "$CONDITIONS" ] || echo "time,pass,label,battery_c,battery_pct,thermal_status,screen,powered,busy_pct,cooled_s,sprites" >"$CONDITIONS"
 battery_temp() { "${adb[@]}" shell dumpsys battery | tr -d '\r' | awk '/^  temperature:/{printf "%.1f", $2/10}'; }
 phone_state() {
     "${adb[@]}" shell 'dumpsys battery; dumpsys thermalservice; dumpsys power' | tr -d '\r' | awk '
@@ -161,6 +162,26 @@ phone_state() {
         /powered: true/ {p="yes"} /^Thermal Status:/ {h=$3}
         /mWakefulness=/ {split($0,a,"="); w=a[2]}
         END {printf "%.1f,%s,%s,%s,%s", t, l, h, w, p==""?"no":p}'
+}
+# Percent of all cores in use over three seconds; one core kept busy is 12.5.
+phone_busy() {
+    "${adb[@]}" shell 'head -1 /proc/stat; sleep 3; head -1 /proc/stat' | tr -d '\r' | awk '
+        {s=0; for (i=2; i<=9; i++) s+=$i; idle=$5+$6}
+        NR==1 {s0=s; i0=idle}
+        END {if (NR<2 || s==s0) print "unknown"; else printf "%.0f", 100*(1-(idle-i0)/(s-s0))}'
+}
+# Wait for the phone to be quiet; prints how busy it was at last. A loop left
+# behind by a test once cost C++ nine tenths of its result, and nothing but the
+# battery temperature gave it away.
+MAX_BUSY=8
+settle() {
+    local busy try
+    for try in $(seq 30); do
+        busy=$(phone_busy)
+        [ "$busy" != unknown ] && [ "$busy" -le "$MAX_BUSY" ] && { echo "$busy"; return 0; }
+        sleep 7
+    done
+    echo "$busy"; return 1
 }
 # Pause between runs; prints the seconds it took.
 cool() {
@@ -226,8 +247,12 @@ for i in $(seq 0 $((napks - 1))); do
     [ "$first" = 1 ] || cooled=$(cool)
     first=0
 
-    state=$(phone_state)
-    echo "-- running $label on device (cooled ${cooled}s; battery C,%,thermal,screen,power: $state)"
+    if ! busy=$(settle); then
+        echo "   the phone stays busy ($busy% of all cores) with something else; stopping here" >&2
+        exit 1
+    fi
+    state=$(phone_state),$busy
+    echo "-- running $label on device (cooled ${cooled}s; battery C,%,thermal,screen,power,busy%: $state)"
     began=$(date '+%F %T')
     "${adb[@]}" logcat -c || true
     # Resolve the exported launcher activity (GodotAppLauncher on Godot 4.6;
