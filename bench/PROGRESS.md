@@ -10,7 +10,7 @@ published `csv/` and README still show July.
 | Windows (Surface) | **Done**: all eight languages, five passes each |
 | Linux | Not started. Pins moved, image not built |
 | Web | Not started. Same image as Linux |
-| macOS | Not started. Pins moved, nothing built |
+| macOS (Mac mini, M4) | **Done**: eight languages, five passes each. Not through `run-macos.sh` or `setup_macos.sh`, see the set |
 | Android (Galaxy S10) | **Done**: seven languages, five passes each; Swift is 0. Not reliable below 20,000, see below |
 | iOS (iPhone 8) | **Done**: seven languages, five passes each; Swift is 0 |
 
