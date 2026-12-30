@@ -2,7 +2,8 @@ Progress: the set with everything at its newest version
 ========================================================
 
 Versions: `versions.env` and the project files it names. Results:
-`../results/2026-12-29/`. The published `csv/` and README still show July.
+`../results/2026-12-29/` (Windows), with a folder of its own for each phone. The
+published `csv/` and README still show July.
 
 | Platform | State |
 |---|---|
@@ -10,8 +11,8 @@ Versions: `versions.env` and the project files it names. Results:
 | Linux | Not started. Pins moved, image not built |
 | Web | Not started. Same image as Linux |
 | macOS | Not started. Pins moved, nothing built |
-| Android | Not started. APKs come from the Linux image |
-| iOS | Not started. Builds on the Mac |
+| Android (Galaxy S10) | **Done**: seven languages, five passes each; Swift is 0. Not reliable below 20,000, see below |
+| iOS (iPhone 8) | **Done**: seven languages, five passes each; Swift is 0 |
 
 **Windows, next run**: set the versions and a new `SET` name in `versions.env`,
 then `./run-windows.sh --repeats 5`. The numbers above came from the scripts before
@@ -23,14 +24,12 @@ nothing (its build was copied in).
 After a new set is unpacked, wait some ten minutes before measuring. Windows
 indexes the new files, and a pass during that gave 15,933.
 
-What each other platform still needs, found by reading the scripts; none of it was run.
+What Linux, web and macOS still need, found by reading the scripts; none of it was
+run. The phones, which were, follow after that.
 
 **Linux**
-- `Containerfile`: the Odin download will fail. The release file is called
-  `odin-linux-amd64-dev-2026-12a-christmas.tar.gz`, the script leaves out
-  `-christmas`.
-- `Containerfile`: Rust is "newest stable" and .NET "newest 10.0", not the exact
-  versions of the Windows set.
+- `Containerfile` now takes the exact Rust, .NET and Odin versions from
+  `versions.env`, and the right Odin file name. The image itself was not built.
 - Go (musl): zig 0.17.1 and a Godot 4.8 library are already in `~/gd`.
 - Reboot first and leave the machine alone: background work cost up to a third
   in July.
@@ -46,10 +45,23 @@ What each other platform still needs, found by reading the scripts; none of it w
 - Odin comes from Homebrew, so its version has to be checked against the set.
 
 **Android**
-- Rust builds from gdext `master`, because 0.4.5 did not load there. The fix
-  (#1574, April) is older than 0.5.6 (November), so the release should do.
-- The phone has to be unfolded and unlocked, with a long cooldown.
+- `build-android.sh` builds the APKs without the container (C# on the Mac mini),
+  `run-android.sh --built` measures them. The tools are in
+  `~/.cache/spritebench-phones`, put there by `scripts/fetch_phone_tools.sh`.
+- Rust uses the gdext 0.5.6 release and loads fine.
+- The S10 lowers its processor's speed when the search halves its first 20,000
+  sprites, often so far that frames come late at the lower count too. It cost Rust
+  (disengaged) about half its number and can hit GDScript; the table is in
+  `../results/2026-12-29/galaxy-s10/`. Android's fixed performance mode does nothing
+  on this phone. A search that starts low and climbs might avoid it; not tried, and
+  it would have to be the same for all languages.
+- A run stops when something else keeps the phone busy. Test loops left running
+  on the S10 spoiled a first set of passes, which is not in the results.
+- The Fold5 of July was not measured. It is another phone: a folder of its own.
 
 **iOS**
-- `run_ios_remote.sh`: both C++ builds need `api_version=4.8`, or godot-cpp stops.
+- Three steps: `build-ios.sh` (unsigned, on the Mac mini), `sign-ios.sh` (a person
+  with the key), `run-ios.sh` (the Mac with the iPhone, no Xcode needed).
 - Swift stays at 0 on the iPhone 8: SwiftGodot needs iOS 17.
+- Both Rust variants have the same bundle id, so they cannot be installed side by
+  side. The runner installs and removes them one at a time.
