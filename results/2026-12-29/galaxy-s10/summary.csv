@@ -1,0 +1,9 @@
+platform,language,median,min,max,passes,run,use
+android,Odin,39258,39258,41250,5,galaxy-s10-20261230b,result
+android,C++,37500,34863,38125,5,galaxy-s10-20261230b,result
+android,Go,21973,20801,23125,5,galaxy-s10-20261230b,result
+android,GDScript,10840,10254,11093,5,galaxy-s10-20261230b,result
+android,Rust (disengaged),8370,4650,9921,5,galaxy-s10-20261230b,result
+android,C#,7734,7265,7890,5,galaxy-s10-20261230b,result
+android,Rust (balanced),6958,1682,8984,5,galaxy-s10-20261230b,result
+android,Swift,0,0,0,1,galaxy-s10-20261230b,result
