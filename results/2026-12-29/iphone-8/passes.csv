@@ -1,0 +1,37 @@
+platform,language,run,pass,sprites,target_fps,fps_at_max,use
+ios,C++,iphone-8-20261230,1,52149,60,60.0,result
+ios,C++,iphone-8-20261230,2,52149,60,60.0,result
+ios,C++,iphone-8-20261230,3,52735,60,60.0,result
+ios,C++,iphone-8-20261230,4,53907,60,60.0,result
+ios,C++,iphone-8-20261230,5,54375,60,60.0,result
+ios,Odin,iphone-8-20261230,1,63125,60,60.00,result
+ios,Odin,iphone-8-20261230,2,63750,60,60.00,result
+ios,Odin,iphone-8-20261230,3,60938,60,60.00,result
+ios,Odin,iphone-8-20261230,4,63750,60,60.00,result
+ios,Odin,iphone-8-20261230,5,61524,60,60.00,result
+ios,Go,iphone-8-20261230,1,41875,60,60.00,result
+ios,Go,iphone-8-20261230,2,43360,60,60.00,result
+ios,Go,iphone-8-20261230,3,50625,60,60.00,result
+ios,Go,iphone-8-20261230,4,41200,60,60.00,result
+ios,Go,iphone-8-20261230,5,44375,60,60.00,result
+ios,C#,iphone-8-20261230,1,28437,60,60.00,result
+ios,C#,iphone-8-20261230,2,26368,60,60.00,result
+ios,C#,iphone-8-20261230,3,28437,60,60.00,result
+ios,C#,iphone-8-20261230,4,29062,60,60.00,result
+ios,C#,iphone-8-20261230,5,28437,60,60.00,result
+ios,Rust (disengaged),iphone-8-20261230,1,31875,60,60.00,result
+ios,Rust (disengaged),iphone-8-20261230,2,30176,60,60.00,result
+ios,Rust (disengaged),iphone-8-20261230,3,30176,60,60.00,result
+ios,Rust (disengaged),iphone-8-20261230,4,31875,60,60.00,result
+ios,Rust (disengaged),iphone-8-20261230,5,31875,60,60.00,result
+ios,Rust (balanced),iphone-8-20261230,1,15000,60,59.00,result
+ios,Rust (balanced),iphone-8-20261230,2,15000,60,59.14,result
+ios,Rust (balanced),iphone-8-20261230,3,15000,60,59.04,result
+ios,Rust (balanced),iphone-8-20261230,4,15468,60,57.15,result
+ios,Rust (balanced),iphone-8-20261230,5,15156,60,59.00,result
+ios,Swift,iphone-8-20261230,1,0,,,result
+ios,GDScript,iphone-8-20261230,1,21562,60,59.00,result
+ios,GDScript,iphone-8-20261230,2,21562,60,60.00,result
+ios,GDScript,iphone-8-20261230,3,19922,60,60.00,result
+ios,GDScript,iphone-8-20261230,4,21562,60,59.00,result
+ios,GDScript,iphone-8-20261230,5,21562,60,57.03,result
