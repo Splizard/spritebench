@@ -8,7 +8,7 @@ out. Surface Pro 6 (Core i7-8650U, 8 GB), Windows 11, headless.
 |---|--:|--:|--:|
 | C++ | **36,329** | 32,960 | 37,500 |
 | Odin | **35,157** | 34,571 | 35,937 |
-| Go | **26,368** | 22,852 | 27,812 |
+| Go | **31,641** | 30,762 | 33,750 |
 | C# | **24,610** | 24,024 | 25,937 |
 | Rust (disengaged) | **22,812** | 21,875 | 23,125 |
 | Swift | **21,387** | 19,227 | 22,187 |
@@ -29,7 +29,7 @@ Godot 4.8-stable (6b1d9928d) for every language.
 |---|---|---|
 | C++ | MSVC 14.44, scons | godot-cpp 10.0.1-stable, `7d69bf214ce5` |
 | Odin | dev-2026-12a (0cb00f8) | Toxin `9b4652e`, Godot_Odin_Binds `958d411`, both of February 2026 |
-| Go | 1.27.5, with the fast callbacks (fastcb) | graphics.gd `a653b385dbef` of 29 December |
+| Go | 1.27.5, with the fast callbacks (fastcb) | graphics.gd `636d7f376` of 31 December (branch `overhead`, not published) |
 | C# | .NET SDK 10.0.405, project targets .NET 8 | Godot.NET.Sdk 4.8.0 |
 | Rust, both | 1.101.0 (4fe83d837) | gdext 0.5.6, built for the Godot 4.6 API (its default) |
 | Swift | 6.4.4 | SwiftGodot 0.99.2, `d485324806b2` |
@@ -42,9 +42,9 @@ How to read it
 
 - The search moves in fixed steps, and each time its final check fails it goes
   down 6%. A difference of one such step between two passes means little.
-- **Go**, last pass (22,852 against 26,368 to 27,812): the search itself stopped
-  lower, so the machine or the game was slower for those seconds. Nothing in the
-  logs or in Windows' event log says why. The pass counts.
+- **Go** ran on 31 December, in turns with C++ and the older Go. C++ held 38,437 then
+  (35,157 to 38,437) and 36,329 two days before, so the machine may have been a little
+  faster, by less than what Go gained.
 - **Rust balanced** is the least steady (14,421 to 19,843). In the first and last
   pass the search found about 17,500 and the final check then failed two and
   three times, so a few slow frames decide its number. Cause unknown.
@@ -53,3 +53,17 @@ How to read it
   have cost C++ something; the script no longer does it.
 - Swift was run by itself after the others, the same night, with the same tools.
   A trial by hand just before gave 23,125; it is not one of the five passes.
+
+Go's two versions
+-----------------
+
+Same machine, same benchmark, five passes each. In `passes.csv` the older one is
+"Go (a653b385)".
+
+| graphics.gd | 29 December | 31 December |
+|---|--:|--:|
+| `a653b385dbef` | 26,368 (22,852 to 27,812) | 26,954 (26,660 to 28,750) |
+| `636d7f376` | | 31,641 (30,762 to 33,750) |
+
+One pass of the older version, on the 29th, held only 22,852: the search itself stopped
+lower. Nothing in the logs or in Windows' event log says why.

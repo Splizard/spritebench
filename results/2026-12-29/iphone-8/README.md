@@ -67,7 +67,7 @@ Same phone, same benchmark, five passes each. In `passes.csv` the older one is
 
 | graphics.gd | Sprites | |
 |---|--:|---|
-| `a653b385dbef`, as in the Windows set | 43,360 | 41,200 to 50,625, on 30 December |
+| `a653b385dbef`, the set's first | 43,360 | 41,200 to 50,625, on 30 December |
 | `346a3e2c4` with the list off (`GDDEBUG=noneighbours`) | 55,625 | 52,735 to 56,250, on 31 December |
 | `346a3e2c4` | 78,125 | 73,829 to 79,375, on 31 December, the same app |
 

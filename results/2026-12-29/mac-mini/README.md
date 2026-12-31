@@ -61,7 +61,7 @@ Same Mac, same benchmark, five passes each. In `passes.csv` the older one is
 
 | graphics.gd | 30 December | 30 December, again | 31 December |
 |---|--:|--:|--:|
-| `a653b385dbef`, as in the Windows set | 136,250 | 127,735 | 136,250 |
+| `a653b385dbef`, the set's first | 136,250 | 127,735 | 136,250 |
 | `346a3e2c4`, with the list | | | 206,250 |
 
 The version just before the list (`e03f5341f`) held 134,180 (131,250 to 141,250) over ten

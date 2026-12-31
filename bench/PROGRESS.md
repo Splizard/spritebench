@@ -14,9 +14,10 @@ published `csv/` and README still show July.
 | Android (Galaxy S10) | **Done**: seven languages, five passes each; Swift is 0. Not reliable below 20,000, see below |
 | iOS (iPhone 8) | **Done**: seven languages, five passes each; Swift is 0 |
 
-**Go on the Mac mini, the Galaxy and the iPhone** has a newer graphics.gd than the rest
-(`346a3e2c4`, branch `overhead`, not published), measured on 31 December. Windows still
-has `a653b385`. Once that branch is published, change `spritebench_go/go.mod` to it.
+**Go** has a graphics.gd that is not published (branch `overhead`), measured on 31
+December: `346a3e2c4` on the Mac mini, the Galaxy and the iPhone, and `636d7f376` on
+Windows. What was fixed in between did not change its speed on the Mac. Once that
+branch is published, change `spritebench_go/go.mod` to it.
 
 **Windows, next run**: set the versions and a new `SET` name in `versions.env`,
 then `./run-windows.sh --repeats 5`. The numbers above came from the scripts before

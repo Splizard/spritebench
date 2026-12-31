@@ -86,7 +86,7 @@ Same phone, same benchmark. In `passes.csv` the older one is "Go (a653b385)".
 
 | graphics.gd | Sprites | |
 |---|--:|---|
-| `a653b385dbef`, as in the Windows set | 21,973 | 20,801 to 23,125, five passes on 30 December |
+| `a653b385dbef`, the set's first | 21,973 | 20,801 to 23,125, five passes on 30 December |
 | `e03f5341f`: the fast way into and out of Go is on for Android too | 30,000 | 28,418 to 30,625, six runs that evening, other scripts |
 | `346a3e2c4`: with the list | 48,125 | 45,704 to 48,750, five passes on 31 December |
 
