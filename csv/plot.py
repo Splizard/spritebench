@@ -123,9 +123,10 @@ def main():
         len(variants), 1, figsize=(10, 4.5 * len(variants)), squeeze=False
     )
 
-    # Sort implementations by native results when available. The median is
-    # the summary throughout: with a handful of passes and the odd bad one,
-    # a mean would let a single outlier decide the ordering.
+    # Every panel runs from fastest to slowest on its own platform; a tie goes
+    # by the native results. The median is the summary throughout: with a
+    # handful of passes and the odd bad one, a mean would let a single outlier
+    # decide the ordering.
     base = plot_df[plot_df["Variant"] == VARIANTS[None]]
     if base.empty:
         base = plot_df
@@ -134,11 +135,11 @@ def main():
 
     for ax, variant in zip(axes.flat, variants):
         vdf = plot_df[plot_df["Variant"] == variant]
-        vorder = [i for i in order if i in set(vdf["Implementation"])]
         targets = sorted(set(t for t in vdf["Target"] if t and t > 0))
         note = " / ".join(f"{t:.0f}" for t in targets) + " fps target" if targets else ""
         passes = vdf.groupby("Implementation").size().max()
         medians = vdf.groupby("Implementation")["Sprites"].median()
+        vorder = sorted((i for i in order if i in medians), key=lambda i: -medians[i])
         counts = vdf.groupby("Implementation").size()
         sns.barplot(
             x="Implementation", y="Sprites", data=vdf, order=vorder,
