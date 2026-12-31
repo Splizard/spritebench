@@ -37,7 +37,7 @@ differences:
 |---|---|
 | Odin | built for Android 10 or newer; the bindings needed `bench/scripts/patch_odin_bindings.sh` |
 | C# | the project targets .NET 10 (Godot's editor moved it there) |
-| Go | graphics.gd `346a3e2c4` (branch `overhead`, not published), with the fast callbacks (fastcb) |
+| Go | graphics.gd `346a3e2c4`, with the fast callbacks (fastcb) |
 
 How it was measured
 -------------------

@@ -29,7 +29,7 @@ Godot 4.8-stable (6b1d9928d) for every language.
 |---|---|---|
 | C++ | MSVC 14.44, scons | godot-cpp 10.0.1-stable, `7d69bf214ce5` |
 | Odin | dev-2026-12a (0cb00f8) | Toxin `9b4652e`, Godot_Odin_Binds `958d411`, both of February 2026 |
-| Go | 1.27.5, with the fast callbacks (fastcb) | graphics.gd `636d7f376` of 31 December (branch `overhead`, not published) |
+| Go | 1.27.5, with the fast callbacks (fastcb) | graphics.gd `636d7f376` of 31 December |
 | C# | .NET SDK 10.0.405, project targets .NET 8 | Godot.NET.Sdk 4.8.0 |
 | Rust, both | 1.101.0 (4fe83d837) | gdext 0.5.6, built for the Godot 4.6 API (its default) |
 | Swift | 6.4.4 | SwiftGodot 0.99.2, `d485324806b2` |

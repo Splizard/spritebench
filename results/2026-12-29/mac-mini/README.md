@@ -29,7 +29,7 @@ Windows set one folder up, with these differences:
 | Language | On the Mac |
 |---|---|
 | C++ | Apple clang 21.0.0, SCons 4.11.1 |
-| Go | graphics.gd `346a3e2c4` (branch `overhead`, not published), with the fast callbacks (fastcb); Go 1.27.5 built from its source |
+| Go | graphics.gd `346a3e2c4`, with the fast callbacks (fastcb); Go 1.27.5 built from its source |
 
 How it was measured
 -------------------

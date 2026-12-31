@@ -29,7 +29,7 @@ are those of the Windows set one folder up, with these differences:
 | Language | On the web |
 |---|---|
 | C++ | godot-cpp 10.0.1-stable, `7d69bf214ce5`, built with Emscripten |
-| Go | graphics.gd `360a22d25` (branch `overhead`, not published), with its own web template of Godot 4.8 |
+| Go | graphics.gd `360a22d25`, with its own web template of Godot 4.8 |
 | Rust, both | nightly of 28 December 2026 and gdext `3e8e8b03`: 0.5.6, the release, does not build for the web |
 
 GDScript's template has no threads, which is Godot's default for a web export. The

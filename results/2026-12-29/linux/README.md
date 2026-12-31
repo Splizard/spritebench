@@ -30,7 +30,7 @@ Windows set one folder up, with these differences:
 | Language | On Linux |
 |---|---|
 | C++ | g++ 13.3.0 |
-| Go | graphics.gd `360a22d25` (branch `overhead`, not published), with the fast callbacks (fastcb) |
+| Go | graphics.gd `360a22d25`, with the fast callbacks (fastcb) |
 
 Go is one executable that runs on glibc and on musl, so July's second entry for
 musl is gone.

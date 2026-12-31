@@ -180,6 +180,11 @@ def main():
             padding=2, fontweight="bold", fontsize=8, label_type="center",
             color="white",
         )
+        # White on no bar at all cannot be seen: a language that cannot run here.
+        for j, i in enumerate(vorder):
+            if medians[i] == 0:
+                ax.annotate("0", (j, 0), xytext=(0, 3), textcoords="offset points",
+                            ha="center", fontweight="bold", fontsize=8, color="0.35")
         ax.set_title(f"{variant}: {note}" if note else variant, fontsize=13)
         ax.set_xlabel("")
         ax.set_ylabel("Max sprites at target (higher is better)", fontsize=10)
