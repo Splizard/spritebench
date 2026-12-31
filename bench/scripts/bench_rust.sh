@@ -75,19 +75,19 @@ for variant in balanced disengaged; do
 
     if mode_enabled web; then
         echo "-- building rust ($variant, wasm release)"
-        # Wasm needs FFI bindings regenerated for 32 bits (api-custom), and
-        # godot-codegen 0.4.5 cannot parse the Godot 4.6 api dump, so build
-        # from a copy that uses gdext git master, matching the commented-out
-        # dependency the author used for the published web results.
+        # Wasm needs FFI bindings regenerated for 32 bits (api-custom), so build
+        # from a copy. It uses the released gdext that Cargo.toml names, as the
+        # native build does, unless versions.env has a commit (GDEXT_WEB_REV).
         export GODOT4_BIN=/usr/local/bin/godot
         web_src=$proj/rust-web
         if [ ! -d "$web_src" ]; then
             cp -r "$proj/rust" "$web_src"
-            sed -i 's|^godot = ".*"$|godot = { git = "https://github.com/godot-rust/gdext", branch = "master" }|' "$web_src/Cargo.toml"
-            # The lock file from the published crate conflicts with master.
-            rm -f "$web_src/Cargo.lock"
-            # gdext master returns Gd<SceneTree> from get_tree(), not Option.
-            sed -i 's|get_tree().unwrap().quit()|get_tree().quit()|' "$web_src/src/window.rs"
+            rm -rf "$web_src/target"
+            if [ -n "${GDEXT_WEB_REV:-}" ]; then
+                sed -i "s|^godot = \".*\"$|godot = { git = \"https://github.com/godot-rust/gdext\", rev = \"$GDEXT_WEB_REV\" }|" "$web_src/Cargo.toml"
+                # The lock file from the published crate conflicts with it.
+                rm -f "$web_src/Cargo.lock"
+            fi
             # -Zemscripten-wasm-eh was removed from recent nightlies.
             sed -i '/emscripten-wasm-eh/d' "$web_src/.cargo/config.toml"
         fi
@@ -100,7 +100,7 @@ for variant in balanced disengaged; do
         if (cd "$web_src" && set +u && source /opt/emsdk/emsdk_env.sh >/dev/null 2>&1 \
                 && CARGO_TARGET_DIR=$CACHE/rust-wasm-$variant \
                 CARGO_PROFILE_RELEASE_PANIC=abort \
-                cargo +nightly build --release -Zbuild-std=std,panic_abort --target wasm32-unknown-emscripten "${web_features[@]}") \
+                cargo "+${RUST_NIGHTLY:-nightly}" build --release -Zbuild-std=std,panic_abort --target wasm32-unknown-emscripten "${web_features[@]}") \
                 >"$LOGS_DIR/build.rust-$variant-web.log" 2>&1; then
             mkdir -p "$proj/rust/target/wasm32-unknown-emscripten/release"
             # emscripten cdylibs come out as rust.wasm; the gdextension

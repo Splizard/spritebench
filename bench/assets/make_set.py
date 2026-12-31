@@ -39,7 +39,9 @@ def collect(platform, specs):
         run = os.path.basename(os.path.normpath(run_dir))
         langs = langs.split(",") if langs else list(NAMES)
         for lang, name in NAMES.items():
-            path = os.path.join(run_dir, f"{lang}_{platform}_sprites.csv")
+            # (Linux came first, and its files carry no platform. The web's do: html5.)
+            tag = {"linux": "", "web": "html5_"}.get(platform, platform + "_")
+            path = os.path.join(run_dir, f"{lang}_{tag}sprites.csv")
             if not os.path.exists(path):
                 continue
             if lang in langs:
