@@ -13,9 +13,13 @@ The spread is not incidental here: it is often larger than the gap between
 neighbouring languages, so a single bar invites a ranking the measurement
 does not support. With one row per language the plot falls back to bars,
 which is honest in the other direction — nothing is known about the spread,
-so none is drawn."""
+so none is drawn.
+
+A hardware.json beside the CSVs names the machine of each platform, by the tag
+in the CSV names ("linux" for no tag), and the panels then say it."""
 
 import glob
+import json
 import os
 
 import matplotlib.pyplot as plt
@@ -56,6 +60,16 @@ def parse_label(label):
             variant = VARIANTS[tag]
             break
     return name, variant
+
+
+def read_hardware(dir_path):
+    """-> {variant: machine}, empty without a hardware.json"""
+    path = os.path.join(dir_path, "hardware.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        return {VARIANTS[None if tag == "linux" else tag]: machine
+                for tag, machine in json.load(f).items()}
 
 
 def read_results(file_path):
@@ -117,6 +131,7 @@ def main():
               f"plotting the remaining {total - n}")
 
     variants = [v for v in VARIANTS.values() if v in set(plot_df["Variant"])]
+    hardware = read_hardware(dir_path)
 
     sns.set_theme()
     fig, axes = plt.subplots(
@@ -186,7 +201,12 @@ def main():
             if medians[i] == 0:
                 ax.annotate("0", (j, 0), xytext=(0, 3), textcoords="offset points",
                             ha="center", fontweight="bold", fontsize=8, color="0.35")
-        ax.set_title(f"{variant}: {note}" if note else variant, fontsize=13)
+        if variant in hardware:
+            ax.set_title(f"{variant}: {hardware[variant]}", fontsize=13, pad=20 if note else None)
+            ax.annotate(note, (0.5, 1), xytext=(0, 5), xycoords="axes fraction",
+                        textcoords="offset points", ha="center", fontsize=10, color="0.35")
+        else:
+            ax.set_title(f"{variant}: {note}" if note else variant, fontsize=13)
         ax.set_xlabel("")
         ax.set_ylabel("Max sprites at target (higher is better)", fontsize=10)
 

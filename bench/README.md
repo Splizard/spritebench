@@ -59,6 +59,9 @@ automatically into `~/spritebench-bench` on first run. All runners accept
 `--name`: reuse one results dir name across platforms to merge everything
 into a single chart (`assets/plot_final.py` collates the panels).
 
+To show the machines in the chart, put a `hardware.json` beside the CSVs and run
+`plot.py` there again; [csv/hardware.json](../csv/hardware.json) is an example.
+
 How it works
 ------------
 
