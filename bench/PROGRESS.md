@@ -16,9 +16,9 @@ language and platform, and `csv/plot.py` draws the chart from them.
 | iOS (iPhone 8) | **Done**: seven languages, five passes each; Swift is 0 |
 
 **Go** was measured on 31 December with the graphics.gd of that day: `346a3e2c4` on the
-Mac mini, the Galaxy and the iPhone, `636d7f376` on Windows, and `360a22d25` on Linux and
-the web. What was fixed in between did not change its speed on the Mac.
-`spritebench_go/go.mod` has `fd96474b6`, which adds only a fix to the `gd` command.
+Mac mini, the Galaxy and the iPhone, `360a22d25` on the web, and `54e807363` on Linux and
+Windows, which is what `spritebench_go/go.mod` has. What changed in between is not meant
+to change its speed on the first four, and was not measured there again.
 
 **Windows, next run**: set the versions and a new `SET` name in `versions.env`,
 then `./run-windows.sh --repeats 5`. The numbers above came from the scripts before

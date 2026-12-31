@@ -1,14 +1,14 @@
 platform,language,run,pass,sprites,target_fps,fps_at_max,use
-linux,C++,linux-go-20261231,1,116250,60,59.5,check
-linux,C++,linux-go-20261231,2,114844,60,61.16,check
-linux,C++,linux-go-20261231,3,120704,60,60.9,check
-linux,C++,linux-go-20261231,4,130000,60,57.52,check
-linux,C++,linux-go-20261231,5,131250,60,57.71,check
-linux,Go,linux-go-20261231,1,112500,60,60.00,result
-linux,Go,linux-go-20261231,2,112500,60,60.90,result
-linux,Go,linux-go-20261231,3,112500,60,60.73,result
-linux,Go,linux-go-20261231,4,123750,60,57.11,result
-linux,Go,linux-go-20261231,5,101954,60,60.55,result
+linux,C++,linux-go2-20261231,1,130000,60,60.0,check
+linux,C++,linux-go2-20261231,2,123750,60,60.0,check
+linux,C++,linux-go2-20261231,3,119532,60,60.0,check
+linux,C++,linux-go2-20261231,4,126250,60,58.41,check
+linux,C++,linux-go2-20261231,5,110157,60,60.0,check
+linux,Go,linux-go2-20261231,1,207500,60,57.17,result
+linux,Go,linux-go2-20261231,2,194532,60,60.00,result
+linux,Go,linux-go2-20261231,3,202500,60,58.87,result
+linux,Go,linux-go2-20261231,4,196875,60,60.00,result
+linux,Go,linux-go2-20261231,5,192188,60,60.00,result
 linux,C++,linux-20261231,1,133750,60,57.07,result
 linux,C++,linux-20261231,2,136250,60,57.56,result
 linux,C++,linux-20261231,3,126563,60,60.58,result
@@ -19,9 +19,6 @@ linux,Odin,linux-20261231,2,162500,60,57.33,result
 linux,Odin,linux-20261231,3,132500,60,57.42,result
 linux,Odin,linux-20261231,4,167500,60,60.00,result
 linux,Odin,linux-20261231,5,157032,60,61.46,result
-linux,Go,linux-20261231,1,113672,60,61.13,check
-linux,Go,linux-20261231,2,114844,60,60.74,check
-linux,Go,linux-20261231,3,113672,60,60.00,check
 linux,C#,linux-20261231,1,89063,60,60.88,result
 linux,C#,linux-20261231,2,91250,60,57.91,result
 linux,C#,linux-20261231,3,95000,60,57.31,result
@@ -47,3 +44,16 @@ linux,GDScript,linux-20261231,2,40430,60,60.52,result
 linux,GDScript,linux-20261231,3,41016,60,60.67,result
 linux,GDScript,linux-20261231,4,37500,60,60.21,result
 linux,GDScript,linux-20261231,5,45000,60,58.08,result
+linux,Go (360a22d25),linux-20261231,1,113672,60,61.13,check
+linux,Go (360a22d25),linux-20261231,2,114844,60,60.74,check
+linux,Go (360a22d25),linux-20261231,3,113672,60,60.00,check
+linux,C++,linux-go-20261231,1,116250,60,59.5,check
+linux,C++,linux-go-20261231,2,114844,60,61.16,check
+linux,C++,linux-go-20261231,3,120704,60,60.9,check
+linux,C++,linux-go-20261231,4,130000,60,57.52,check
+linux,C++,linux-go-20261231,5,131250,60,57.71,check
+linux,Go (360a22d25),linux-go-20261231,1,112500,60,60.00,check
+linux,Go (360a22d25),linux-go-20261231,2,112500,60,60.90,check
+linux,Go (360a22d25),linux-go-20261231,3,112500,60,60.73,check
+linux,Go (360a22d25),linux-go-20261231,4,123750,60,57.11,check
+linux,Go (360a22d25),linux-go-20261231,5,101954,60,60.55,check

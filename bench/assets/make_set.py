@@ -26,9 +26,10 @@ NAMES = {
     "cpp": "C++", "odin": "Odin", "graphicsgd": "Go", "cs": "C#",
     "rustdisengaged": "Rust (disengaged)", "rustbalanced": "Rust (balanced)",
     "swift": "Swift", "gds": "GDScript",
-    # the set's first version of graphics.gd, where a newer one has the Go row:
-    # rename its files to this. Never list it, so that it is only a "check".
-    "graphicsgdfirst": "Go (a653b385)",
+    # earlier versions of graphics.gd, where a newer one has the Go row: rename
+    # their files to these. Never list them, so that they are only a "check".
+    "graphicsgdfirst": "Go (a653b385)", "graphicsgd-636d7f376": "Go (636d7f376)",
+    "graphicsgd-360a22d25": "Go (360a22d25)",
 }
 
 

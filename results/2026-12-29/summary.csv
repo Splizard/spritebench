@@ -1,12 +1,14 @@
 platform,language,median,min,max,passes,run,use
+windows,Go,47461,46875,48047,5,windows-go2-20261231,result
 windows,C++,36329,32960,37500,5,latest-20261229,result
 windows,Odin,35157,34571,35937,5,latest-20261229,result
-windows,Go,31641,30762,33750,5,latest-20261231,result
 windows,C#,24610,24024,25937,5,latest-20261229,result
 windows,Rust (disengaged),22812,21875,23125,5,latest-20261229,result
 windows,Swift,21387,19227,22187,5,latest-20261229-swift,result
 windows,Rust (balanced),15519,14421,19843,5,latest-20261229,result
 windows,GDScript,12891,12497,14062,5,latest-20261229,result
 windows,C++,38437,35157,38437,5,latest-20261231,check
+windows,C++,37500,36329,39687,5,windows-go2-20261231,check
+windows,Go (636d7f376),31641,30762,33750,5,latest-20261231,check
 windows,Go (a653b385),26954,26660,28750,5,latest-20261231,check
 windows,Go (a653b385),26368,22852,27812,5,latest-20261229,check
