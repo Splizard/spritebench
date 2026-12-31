@@ -2,7 +2,7 @@ module de.timklge.spritebench
 
 go 1.27
 
-require graphics.gd v0.0.0-20261231094747-54e807363a7f
+require graphics.gd v0.0.0-20261231111259-55e60c64edbb
 
 require (
 	github.com/tetratelabs/wazero v1.12.0 // indirect

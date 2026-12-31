@@ -11,7 +11,7 @@ Results
 ![Results](csv/benchmark_results.svg)
 
 Max sprites at 60 fps, five passes each, Godot 4.8 and every language at its newest
-version as of 29 December 2026. Measured from 29 to 31 December on:
+version as of 29 December. Measured from 29 December 2026 to 1 January 2027 on:
 
 - Linux + web: AMD Ryzen 9 5900XT (16C/32T), Void Linux
 - macOS: Mac mini, Apple M4 (10-core, 16 GB), macOS 27.0.1
