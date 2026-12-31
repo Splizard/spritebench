@@ -89,7 +89,7 @@ def chart(out, device):
     for y, r in enumerate(rows):
         med, lo, hi = int(r["median"]), int(r["min"]), int(r["max"])
         if hi == 0:
-            ax.annotate("0: cannot run on this device", (0, y), xytext=(8, 0), textcoords="offset points",
+            ax.annotate("0: no web export" if r["platform"] == "web" else "0: cannot run on this device", (0, y), xytext=(8, 0), textcoords="offset points",
                         va="center", color=soft, fontsize=10)
             continue
         ax.barh(y, med, height=0.55, color=blue, zorder=2)

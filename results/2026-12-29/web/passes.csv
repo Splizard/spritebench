@@ -1,0 +1,29 @@
+platform,language,run,pass,sprites,target_fps,fps_at_max,use
+web,C++,linux-20261231,1,68555,60,60.0,result
+web,C++,linux-20261231,2,71485,60,60.0,result
+web,C++,linux-20261231,3,70313,60,60.0,result
+web,C++,linux-20261231,4,62500,60,58.19,result
+web,C++,linux-20261231,5,65040,60,60.0,result
+web,Odin,linux-20261231,1,0,,,result
+web,Go,linux-20261231,1,23437,60,60.00,result
+web,Go,linux-20261231,2,21973,60,60.00,result
+web,Go,linux-20261231,3,23437,60,60.00,result
+web,Go,linux-20261231,4,21973,60,72.00,result
+web,Go,linux-20261231,5,23437,60,60.00,result
+web,C#,linux-20261231,1,0,,,result
+web,Rust (disengaged),linux-20261231,1,39062,60,60.00,result
+web,Rust (disengaged),linux-20261231,2,38750,60,58.70,result
+web,Rust (disengaged),linux-20261231,3,36915,60,60.00,result
+web,Rust (disengaged),linux-20261231,4,38125,60,59.51,result
+web,Rust (disengaged),linux-20261231,5,37500,60,60.00,result
+web,Rust (balanced),linux-20261231,1,30625,60,60.00,result
+web,Rust (balanced),linux-20261231,2,28125,60,59.76,result
+web,Rust (balanced),linux-20261231,3,28125,60,60.00,result
+web,Rust (balanced),linux-20261231,4,27812,60,57.70,result
+web,Rust (balanced),linux-20261231,5,29687,60,60.00,result
+web,Swift,linux-20261231,1,0,,,result
+web,GDScript,linux-20261231,1,23437,60,60.00,result
+web,GDScript,linux-20261231,2,22559,60,60.00,result
+web,GDScript,linux-20261231,3,22266,60,60.00,result
+web,GDScript,linux-20261231,4,22266,60,60.00,result
+web,GDScript,linux-20261231,5,22266,60,58.67,result

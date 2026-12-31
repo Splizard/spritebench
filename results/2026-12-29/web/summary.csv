@@ -1,0 +1,9 @@
+platform,language,median,min,max,passes,run,use
+web,C++,68555,62500,71485,5,linux-20261231,result
+web,Rust (disengaged),38125,36915,39062,5,linux-20261231,result
+web,Rust (balanced),28125,27812,30625,5,linux-20261231,result
+web,Go,23437,21973,23437,5,linux-20261231,result
+web,GDScript,22266,22266,23437,5,linux-20261231,result
+web,Odin,0,0,0,1,linux-20261231,result
+web,C#,0,0,0,1,linux-20261231,result
+web,Swift,0,0,0,1,linux-20261231,result

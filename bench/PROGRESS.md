@@ -2,21 +2,22 @@ Progress: the set with everything at its newest version
 ========================================================
 
 Versions: `versions.env` and the project files it names. Results:
-`../results/2026-12-29/` (Windows), with a folder of its own for each phone. The
+`../results/2026-12-29/` (Windows), with a folder of its own for each other platform. The
 published `csv/` and README still show July.
 
 | Platform | State |
 |---|---|
 | Windows (Surface) | **Done**: all eight languages, five passes each |
-| Linux | Not started. Pins moved, image not built |
-| Web | Not started. Same image as Linux |
+| Linux (desktop, Ryzen 9 5900XT) | **Done**: eight languages, five passes each |
+| Web (same desktop, headless Chromium) | **Done**: five languages, five passes each; C#, Swift and Odin are 0 |
 | macOS (Mac mini, M4) | **Done**: eight languages, five passes each. Not through `run-macos.sh` or `setup_macos.sh`, see the set |
 | Android (Galaxy S10) | **Done**: seven languages, five passes each; Swift is 0. Not reliable below 20,000, see below |
 | iOS (iPhone 8) | **Done**: seven languages, five passes each; Swift is 0 |
 
 **Go** has a graphics.gd that is not published (branch `overhead`), measured on 31
-December: `346a3e2c4` on the Mac mini, the Galaxy and the iPhone, and `636d7f376` on
-Windows. What was fixed in between did not change its speed on the Mac. Once that
+December: `346a3e2c4` on the Mac mini, the Galaxy and the iPhone, `636d7f376` on Windows, and
+`360a22d25` on Linux and the web. What was fixed in between did not change its speed
+on the Mac. Once that
 branch is published, change `spritebench_go/go.mod` to it.
 
 **Windows, next run**: set the versions and a new `SET` name in `versions.env`,
@@ -29,19 +30,17 @@ nothing (its build was copied in).
 After a new set is unpacked, wait some ten minutes before measuring. Windows
 indexes the new files, and a pass during that gave 15,933.
 
-What Linux, web and macOS still need, found by reading the scripts; none of it was
-run. The phones, which were, follow after that.
+**Linux and web, next run**: set the versions in `versions.env`, then
+`./run.sh --repeats 5`. The image is 10.9 GB, and a first run compiles for about ten
+minutes before it measures. Reboot first and leave the machine alone.
+- Godot 4.8's editor crashes at the end of a headless import or export when the .NET
+  editor, which shares its documentation cache, ran just before. The export is complete,
+  so only Go noticed: `gd build` took it as failed, and Go lost its Linux passes 2 and
+  4, the ones where C# comes first. gd works around it since; Godot has no fix yet.
+- Rust's web build takes gdext at `GDEXT_WEB_REV`. Empty that once a release after
+  0.5.6 is out.
 
-**Linux**
-- `Containerfile` now takes the exact Rust, .NET and Odin versions from
-  `versions.env`, and the right Odin file name. The image itself was not built.
-- Go (musl): zig 0.17.1 and a Godot 4.8 library are already in `~/gd`.
-- Reboot first and leave the machine alone: background work cost up to a third
-  in July.
-
-**Web**
-- Rust builds from gdext `master` instead of 0.5.6. Try 0.5.6 first, else pin a
-  commit, so that the number belongs to a version.
+What macOS still needs, found by reading the scripts, and what the phones showed:
 
 **macOS**
 - `setup_macos.sh` keeps what is already installed: godot-cpp stays at its old
