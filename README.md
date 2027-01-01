@@ -10,14 +10,21 @@ Results
 
 ![Results](csv/benchmark_results.svg)
 
-Max sprites at the platform's target frame rate (display refresh on device,
-60 fps headless/web), Godot 4.6. Measured on:
+Max sprites at 60 fps, five passes each, Godot 4.8 and every language at its newest
+version as of 29 December. Measured from 29 December 2026 to 1 January 2027 on:
 
-- Linux + web: AMD Ryzen 9 5900XT (16C/32T), Void Linux 7.0.12
-- macOS: Apple M4 (10-core, 16 GB), macOS 26.2
+- Linux + web: AMD Ryzen 9 5900XT (16C/32T), Void Linux
+- macOS: Mac mini, Apple M4 (10-core, 16 GB), macOS 27.0.1
 - Windows: Surface Pro 6 (Intel Core i7-8650U, 8 GB), Windows 11
-- Android (120 Hz): Samsung Galaxy Z Fold5 (Snapdragon 8 Gen 2), Android 16
-- iOS (60 Hz): iPhone 8 (A11), iOS 16.7
+- Android: Samsung Galaxy S10 (Exynos 9820), Android 12
+- iOS: iPhone 8 (A11), iOS 16.7
+
+The tables, all versions and how to read each platform are in
+[results/2026-12-29](results/2026-12-29) (Windows) and its folders:
+[Linux](results/2026-12-29/linux), [web](results/2026-12-29/web),
+[macOS](results/2026-12-29/mac-mini), [Android](results/2026-12-29/galaxy-s10) and
+[iOS](results/2026-12-29/iphone-8). On the Galaxy, results below 20,000 sprites are
+not reliable enough to rank.
 
 A 0 bar means the language cannot target that platform.
 

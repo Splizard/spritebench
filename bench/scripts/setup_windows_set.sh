@@ -19,7 +19,7 @@ DL=$ROOT/dl
 
 # The versions this machine uses; those of other platforms may come and go, and
 # the Odin bindings look after themselves (odin_bindings.sh).
-mine() { grep -E '^[A-Z]' "$1" | grep -vE '^(ANDROID_|ODIN_LINUX|ODIN_MACOS|TOXIN_|GD_CLASSES_)'; }
+mine() { grep -E '^[A-Z]' "$1" | grep -vE '^(ANDROID_|ODIN_LINUX|ODIN_MACOS|TOXIN_|GD_CLASSES_|EMSDK_|RUST_NIGHTLY|GDEXT_WEB|CHROME_)'; }
 if [ -f "$S/versions.env" ]; then
     if diff <(mine "$S/versions.env") <(mine "$VERSIONS"); then
         exit 0

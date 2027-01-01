@@ -1,0 +1,13 @@
+platform,language,median,min,max,passes,run,use
+linux,Go,196875,192188,207500,5,linux-go2-20261231,result
+linux,Odin,157032,132500,167500,5,linux-20261231,result
+linux,C++,133750,116016,136250,5,linux-20261231,result
+linux,C#,91250,89063,95000,5,linux-20261231,result
+linux,Rust (disengaged),81250,75000,88750,5,linux-20261231,result
+linux,Swift,56250,52735,58125,5,linux-20261231,result
+linux,Rust (balanced),52149,48125,60000,5,linux-20261231,result
+linux,GDScript,40430,37500,45000,5,linux-20261231,result
+linux,C++,123750,110157,130000,5,linux-go2-20261231,check
+linux,C++,120704,114844,131250,5,linux-go-20261231,check
+linux,Go (360a22d25),113672,113672,114844,3,linux-20261231,check
+linux,Go (360a22d25),112500,101954,123750,5,linux-go-20261231,check

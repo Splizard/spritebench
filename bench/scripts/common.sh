@@ -189,10 +189,17 @@ run_web() {
         echo "-- built $label web export (measurement deferred)"
         return 0
     fi
+    # One row and one log per pass, as in run_native.
+    local pass=${BENCH_PASS:-1} out=$WORK/.spritebench_web.$$.csv
+    if [ "$pass" -gt 1 ]; then
+        log=$LOGS_DIR/run.$label.web.pass$pass.log
+    else
+        rm -f "$csv"
+    fi
     # Remove stale outputs so a dead browser can't satisfy the marker check
     # with a previous run's log.
-    rm -f "$csv" "$log"
-    echo "-- running $label (web, headless chromium)"
+    rm -f "$out" "$log"
+    echo "-- running $label (web, headless chromium)${BENCH_REPEATS:+ pass $pass/$BENCH_REPEATS}"
 
     # Run the engine with the render loop disabled: otherwise SwiftShader
     # rasterizing 20k sprites (~130ms/frame) dominates every language equally
@@ -247,8 +254,10 @@ run_web() {
     wait "$server_pid" 2>/dev/null
     rm -rf "$patched"
 
-    if python3 "$BENCH_ASSETS/extract_web_results.py" "$log" "$csv"; then
-        echo "   ok: $(cat "$csv" | head -1) -> $(basename "$csv")"
+    if python3 "$BENCH_ASSETS/extract_web_results.py" "$log" "$out"; then
+        cat "$out" >>"$csv"
+        rm -f "$out"
+        echo "   ok: $(tail -1 "$csv") -> $(basename "$csv")"
     else
         echo "   FAILED: no web results captured (see $log)"
         return 1

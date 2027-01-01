@@ -1,5 +1,5 @@
-Galaxy S10, measured on 30 December 2026
-========================================
+Galaxy S10, measured on 30 and 31 December 2026
+===============================================
 
 The most sprites each language holds at 60 fps. Five passes each, nothing left
 out. Samsung Galaxy S10 (SM-G973F, Exynos 9820), Android 12, plugged in and fully
@@ -7,9 +7,9 @@ charged.
 
 | Language | Median | Lowest | Highest |
 |---|--:|--:|--:|
+| Go | **48,125** | 45,704 | 48,750 |
 | Odin | **39,258** | 39,258 | 41,250 |
 | C++ | **37,500** | 34,863 | 38,125 |
-| Go | **21,973** | 20,801 | 23,125 |
 | GDScript | **10,840** | 10,254 | 11,093 |
 | Rust (disengaged) | **8,370** | 4,650 | 9,921 |
 | C# | **7,734** | 7,265 | 7,890 |
@@ -37,7 +37,7 @@ differences:
 |---|---|
 | Odin | built for Android 10 or newer; the bindings needed a small repair, since replaced with newer ones |
 | C# | the project targets .NET 10 (Godot's editor moved it there) |
-| Go | graphics.gd `a653b385dbef`, with the fast callbacks (fastcb) |
+| Go | graphics.gd `346a3e2c4`, with the fast callbacks (fastcb) |
 
 How it was measured
 -------------------
@@ -46,6 +46,11 @@ How it was measured
   the phone rested for 90 seconds or longer, until the battery was at 35 °C or less.
 - Before every run the phone was checked to be idle (1 to 5% busy). Android reported
   no slowing down for heat at the start of any run.
+
+- Go ran on 31 December, in turns with C++ and nothing else, so the phone was cooler: 29
+  to 32 °C, not 35. C++ held 35,157 then (33,510 to 37,500), less than the day before, so
+  Go's gain is not from that. The order in each pass was not as even as in the set: C++
+  went first in three of the five.
 
 How to read it
 --------------
@@ -73,3 +78,17 @@ How to read it
 - The table still shows the five passes and nothing else: this is what the phone does
   when it is left alone. Android's fixed performance mode had no effect on it.
 - Noting the speed is itself a little work for the phone and may keep it faster.
+
+Go's two versions
+-----------------
+
+Same phone, same benchmark. In `passes.csv` the older one is "Go (a653b385)".
+
+| graphics.gd | Sprites | |
+|---|--:|---|
+| `a653b385dbef`, the set's first | 21,973 | 20,801 to 23,125, five passes on 30 December |
+| `e03f5341f`: the fast way into and out of Go is on for Android too | 30,000 | 28,418 to 30,625, six runs that evening, other scripts |
+| `346a3e2c4`: with the list | 48,125 | 45,704 to 48,750, five passes on 31 December |
+
+That the list is in use was checked with an app that logs it: 19,979 of 20,001 nodes
+were processed from it two seconds after the start.

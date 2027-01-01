@@ -2,17 +2,23 @@ Progress: the set with everything at its newest version
 ========================================================
 
 Versions: `versions.env` and the project files it names. Results:
-`../results/2026-12-29/` (Windows), with a folder of its own for each phone. The
-published `csv/` and README still show July.
+`../results/2026-12-29/` (Windows), with a folder of its own for each other platform. `csv/`
+and the front page show this set too: `csv/` has the passes that count, one file per
+language and platform, and `csv/plot.py` draws the chart from them.
 
 | Platform | State |
 |---|---|
 | Windows (Surface) | **Done**: all eight languages, five passes each |
-| Linux | Not started. Pins moved, image not built |
-| Web | Not started. Same image as Linux |
-| macOS | Not started. Pins moved, nothing built |
+| Linux (desktop, Ryzen 9 5900XT) | **Done**: eight languages, five passes each |
+| Web (same desktop, headless Chromium) | **Done**: five languages, five passes each; C#, Swift and Odin are 0 |
+| macOS (Mac mini, M4) | **Done**: eight languages, five passes each. Not through `run-macos.sh` or `setup_macos.sh`, see the set |
 | Android (Galaxy S10) | **Done**: seven languages, five passes each; Swift is 0. Not reliable below 20,000, see below |
 | iOS (iPhone 8) | **Done**: seven languages, five passes each; Swift is 0 |
+
+**Go** was measured on 31 December with the graphics.gd of that day: `346a3e2c4` on the
+Mac mini, the Galaxy and the iPhone, and `54e807363` on Linux and Windows. On the web it
+was `55e60c64e` on 1 January, which is what `spritebench_go/go.mod` has. What changed in
+between is not meant to change its speed on the others, and was not measured there again.
 
 **Windows, next run**: set the versions and a new `SET` name in `versions.env`,
 then `./run-windows.sh --repeats 5`. The numbers above came from the scripts before
@@ -32,19 +38,17 @@ Linux machine, headless, six runs each while other work was going on: old 88,750
 93,750 (median 91,953), new 89,063 to 110,157 (median 103,437). The Android app builds;
 not yet tried: running it on a phone, the iPhone build, Windows, macOS and the image.
 
-What Linux, web and macOS still need, found by reading the scripts; none of it was
-run. The phones, which were, follow after that.
+**Linux and web, next run**: set the versions in `versions.env`, then
+`./run.sh --repeats 5`. The image is 10.9 GB, and a first run compiles for about ten
+minutes before it measures. Reboot first and leave the machine alone.
+- Godot 4.8's editor crashes at the end of a headless import or export when the .NET
+  editor, which shares its documentation cache, ran just before. The export is complete,
+  so only Go noticed: `gd build` took it as failed, and Go lost its Linux passes 2 and
+  4, the ones where C# comes first. gd works around it since; Godot has no fix yet.
+- Rust's web build takes gdext at `GDEXT_WEB_REV`. Empty that once a release after
+  0.5.6 is out.
 
-**Linux**
-- `Containerfile` now takes the exact Rust, .NET and Odin versions from
-  `versions.env`, and the right Odin file name. The image itself was not built.
-- Go (musl): zig 0.17.1 and a Godot 4.8 library are already in `~/gd`.
-- Reboot first and leave the machine alone: background work cost up to a third
-  in July.
-
-**Web**
-- Rust builds from gdext `master` instead of 0.5.6. Try 0.5.6 first, else pin a
-  commit, so that the number belongs to a version.
+What macOS still needs, found by reading the scripts, and what the phones showed:
 
 **macOS**
 - `setup_macos.sh` keeps what is already installed: godot-cpp stays at its old

@@ -17,8 +17,10 @@ RUN_NAME=${BENCH_RUN_NAME:-$(date +%Y%m%d-%H%M%S)}
 export RESULTS_DIR=${RESULTS_DIR:-/results/$RUN_NAME}
 export LOGS_DIR=$RESULTS_DIR/logs
 export WORK
-export BENCH_LANGS=${BENCH_LANGS:-gdscript cpp rust go musl cs swift odin}
+export BENCH_LANGS=${BENCH_LANGS:-gdscript cpp rust go cs swift odin}
 export BENCH_MODES=${BENCH_MODES:-headless web}
+# (No "musl" any more: gd's one Linux build runs on glibc and on musl, so that it
+# would be Go's number twice.)
 # Repeating the whole set is how the run carries its own error bars. The
 # repeat is around the language loop rather than inside each language, so the
 # passes interleave: a machine that drifts over the half hour a full set takes

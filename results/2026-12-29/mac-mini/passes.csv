@@ -1,0 +1,66 @@
+platform,language,run,pass,sprites,target_fps,fps_at_max,use
+macos,C++,macos-20261231,1,192500,60,57.43,check
+macos,C++,macos-20261231,2,200000,60,57.31,check
+macos,C++,macos-20261231,3,173438,60,63.24,check
+macos,C++,macos-20261231,4,182500,60,58.07,check
+macos,C++,macos-20261231,5,190000,60,57.56,check
+macos,Go,macos-20261231,1,206250,60,60.17,result
+macos,Go,macos-20261231,2,215000,60,57.18,result
+macos,Go,macos-20261231,3,206250,60,60.12,result
+macos,Go,macos-20261231,4,201563,60,60.00,result
+macos,Go,macos-20261231,5,206250,60,60.00,result
+macos,Go (a653b385),macos-20261231,1,138750,60,58.12,check
+macos,Go (a653b385),macos-20261231,2,140000,60,57.08,check
+macos,Go (a653b385),macos-20261231,3,136250,60,57.85,check
+macos,Go (a653b385),macos-20261231,4,128907,60,60.94,check
+macos,Go (a653b385),macos-20261231,5,131250,60,60.00,check
+macos,C++,macos-20261230,1,182500,60,57.22,result
+macos,C++,macos-20261230,2,180469,60,61.16,result
+macos,C++,macos-20261230,3,185000,60,57.2,result
+macos,C++,macos-20261230,4,182500,60,57.04,result
+macos,C++,macos-20261230,5,173438,60,62.59,result
+macos,Odin,macos-20261230,1,192188,60,60.00,result
+macos,Odin,macos-20261230,2,210000,60,57.45,result
+macos,Odin,macos-20261230,3,210000,60,57.47,result
+macos,Odin,macos-20261230,4,206250,60,60.00,result
+macos,Odin,macos-20261230,5,202500,60,57.74,result
+macos,Rust (disengaged),macos-20261230,1,121875,60,62.10,result
+macos,Rust (disengaged),macos-20261230,2,128750,60,57.15,result
+macos,Rust (disengaged),macos-20261230,3,130000,60,57.02,result
+macos,Rust (disengaged),macos-20261230,4,127500,60,57.23,result
+macos,Rust (disengaged),macos-20261230,5,120704,60,60.97,result
+macos,Rust (balanced),macos-20261230,1,96250,60,60.00,result
+macos,Rust (balanced),macos-20261230,2,93750,60,60.00,result
+macos,Rust (balanced),macos-20261230,3,93750,60,57.95,result
+macos,Rust (balanced),macos-20261230,4,96250,60,57.51,result
+macos,Rust (balanced),macos-20261230,5,87891,60,60.72,result
+macos,GDScript,macos-20261230,1,70313,60,60.00,result
+macos,GDScript,macos-20261230,2,70313,60,60.00,result
+macos,GDScript,macos-20261230,3,72657,60,60.00,result
+macos,GDScript,macos-20261230,4,75000,60,60.00,result
+macos,GDScript,macos-20261230,5,70313,60,60.00,result
+macos,Go (a653b385),macos-20261230,1,128907,60,60.60,check
+macos,Go (a653b385),macos-20261230,2,136250,60,57.52,check
+macos,Go (a653b385),macos-20261230,3,136250,60,57.31,check
+macos,Go (a653b385),macos-20261230,4,126563,60,61.37,check
+macos,Go (a653b385),macos-20261230,5,137500,60,57.02,check
+macos,C#,macos-20261230-more,1,121250,60,57.06,result
+macos,C#,macos-20261230-more,2,112500,60,61.64,result
+macos,C#,macos-20261230-more,3,110000,60,57.85,result
+macos,C#,macos-20261230-more,4,113672,60,61.68,result
+macos,C#,macos-20261230-more,5,112500,60,60.47,result
+macos,Swift,macos-20261230-more,1,83204,60,60.00,result
+macos,Swift,macos-20261230-more,2,79375,60,66.67,result
+macos,Swift,macos-20261230-more,3,80860,60,61.53,result
+macos,Swift,macos-20261230-more,4,79375,60,66.00,result
+macos,Swift,macos-20261230-more,5,82032,60,63.12,result
+macos,C++,macos-20261230-check,1,177500,60,59.0,check
+macos,C++,macos-20261230-check,2,180000,60,57.69,check
+macos,C++,macos-20261230-check,3,180469,60,61.87,check
+macos,C++,macos-20261230-check,4,182500,60,57.82,check
+macos,C++,macos-20261230-check,5,187500,60,57.68,check
+macos,Go (a653b385),macos-20261230-check,1,127735,60,60.00,check
+macos,Go (a653b385),macos-20261230-check,2,126563,60,61.38,check
+macos,Go (a653b385),macos-20261230-check,3,127735,60,61.13,check
+macos,Go (a653b385),macos-20261230-check,4,135000,60,57.73,check
+macos,Go (a653b385),macos-20261230-check,5,127735,60,60.14,check

@@ -57,6 +57,7 @@ done
 if [ "$NO_BUILD" = 0 ]; then
     versions=()
     while IFS= read -r line; do versions+=(--build-arg "$line"); done < <(grep -E '^[A-Z_]+=' versions.env)
+    case " $MODES " in *" android "*) versions+=(--build-arg ANDROID=1) ;; esac
     "$ENGINE" build "${versions[@]}" -t "$IMAGE" -f Containerfile .
 fi
 
@@ -78,15 +79,9 @@ args+=(
     -v "$(pwd)/scripts":/opt/bench/scripts:ro
     -v "$(pwd)/assets":/opt/bench/assets:ro)
 
-# The musl leg needs a graphics.gd toolchain (zig 0.15.2 + the libgodot.musl
-# static lib + runtime overlays) that the offline container can't download.
-# If the host has a provisioned one at ~/gd, mount it at the SAME path (so the
-# overlay config's absolute references resolve) and point the build's GDPATH
-# at it. Override with GD_HOME.
-GD_HOME=${GD_HOME:-$HOME/gd}
-if [ -f "$GD_HOME/lib/libgodot.musl.amd64.a" ] && [ -x "$GD_HOME/bin/zig" ]; then
-    args+=(-v "$GD_HOME":"$GD_HOME" -e "GD_MUSL_GDPATH=$GD_HOME")
-fi
+# gd downloads what it needs to there (zig, and Godot as a library), as it would
+# for anyone, so that nothing of this machine's own ~/gd gets into the result.
+args+=(-e GDPATH=/cache/gd)
 
 [ -n "$LANGS" ]   && args+=(-e "BENCH_LANGS=$LANGS")
 [ -n "$MODES" ]   && args+=(-e "BENCH_MODES=$MODES")

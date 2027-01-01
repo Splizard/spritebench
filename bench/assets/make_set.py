@@ -26,6 +26,10 @@ NAMES = {
     "cpp": "C++", "odin": "Odin", "graphicsgd": "Go", "cs": "C#",
     "rustdisengaged": "Rust (disengaged)", "rustbalanced": "Rust (balanced)",
     "swift": "Swift", "gds": "GDScript",
+    # earlier versions of graphics.gd, where a newer one has the Go row: rename
+    # their files to these. Never list them, so that they are only a "check".
+    "graphicsgdfirst": "Go (a653b385)", "graphicsgd-636d7f376": "Go (636d7f376)",
+    "graphicsgd-360a22d25": "Go (360a22d25)",
 }
 
 
@@ -36,7 +40,9 @@ def collect(platform, specs):
         run = os.path.basename(os.path.normpath(run_dir))
         langs = langs.split(",") if langs else list(NAMES)
         for lang, name in NAMES.items():
-            path = os.path.join(run_dir, f"{lang}_{platform}_sprites.csv")
+            # (Linux came first, and its files carry no platform. The web's do: html5.)
+            tag = {"linux": "", "web": "html5_"}.get(platform, platform + "_")
+            path = os.path.join(run_dir, f"{lang}_{tag}sprites.csv")
             if not os.path.exists(path):
                 continue
             if lang in langs:
@@ -84,7 +90,7 @@ def chart(out, device):
     for y, r in enumerate(rows):
         med, lo, hi = int(r["median"]), int(r["min"]), int(r["max"])
         if hi == 0:
-            ax.annotate("0: cannot run on this device", (0, y), xytext=(8, 0), textcoords="offset points",
+            ax.annotate("0: no web export" if r["platform"] == "web" else "0: cannot run on this device", (0, y), xytext=(8, 0), textcoords="offset points",
                         va="center", color=soft, fontsize=10)
             continue
         ax.barh(y, med, height=0.55, color=blue, zorder=2)

@@ -1,9 +1,11 @@
 platform,language,median,min,max,passes,run,use
+ios,Go,78125,73829,79375,5,iphone-8-20261231,result
 ios,Odin,63125,60938,63750,5,iphone-8-20261230,result
 ios,C++,52735,52149,54375,5,iphone-8-20261230,result
-ios,Go,43360,41200,50625,5,iphone-8-20261230,result
 ios,Rust (disengaged),31875,30176,31875,5,iphone-8-20261230,result
 ios,C#,28437,26368,29062,5,iphone-8-20261230,result
 ios,GDScript,21562,19922,21562,5,iphone-8-20261230,result
 ios,Rust (balanced),15000,15000,15468,5,iphone-8-20261230,result
 ios,Swift,0,0,0,1,iphone-8-20261230,result
+ios,C++,55000,52149,56250,5,iphone-8-20261231,check
+ios,Go (a653b385),43360,41200,50625,5,iphone-8-20261230,check

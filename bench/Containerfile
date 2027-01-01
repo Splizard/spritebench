@@ -14,9 +14,12 @@ ARG RUST_VERSION
 ARG ODIN_VERSION
 ARG ODIN_LINUX_TAR
 ARG DOTNET_VERSION
-# Emscripten used for the C++/Rust web builds. For GDExtension web builds this
-# should ideally match the version the Godot web templates were built with.
-ARG EMSDK_VERSION=latest
+ARG EMSDK_VERSION
+ARG RUST_NIGHTLY
+ARG CHROME_VERSION
+# 1 puts in what BENCH_MODES=android needs, some 6 GB. build-android.sh builds
+# the APKs without the container, so it is left out unless asked for.
+ARG ANDROID=0
 # The commit the spritebench_cpp/godot-cpp submodule pins (master targets the
 # next Godot dev version and will not load in the 4.8 editor).
 ARG GODOT_CPP_COMMIT
@@ -59,16 +62,14 @@ RUN set -eux; \
         -d "/root/.local/share/godot/export_templates/${TVER}"; \
     rm t.tpz; \
     curl -fsSLo tm.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_mono_export_templates.tpz"; \
-    unzip -q -j tm.tpz 'templates/linux_debug.x86_64' 'templates/linux_release.x86_64' \
-        'templates/android_debug.apk' 'templates/android_release.apk' \
+    android=; [ "$ANDROID" != 1 ] || android='templates/android_debug.apk templates/android_release.apk'; \
+    unzip -q -j tm.tpz 'templates/linux_debug.x86_64' 'templates/linux_release.x86_64' $android \
         -d "/root/.local/share/godot/export_templates/${TVER}.mono"; \
     rm tm.tpz
 
 # Chromium headless shell (for the web benchmarks) --------------------------
 RUN set -eux; \
-    url="$(curl -fsSL https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json \
-        | python3 -c "import json,sys; d=json.load(sys.stdin); print([x['url'] for x in d['channels']['Stable']['downloads']['chrome-headless-shell'] if x['platform']=='linux64'][0])")"; \
-    curl -fsSLo /tmp/chs.zip "$url"; \
+    curl -fsSLo /tmp/chs.zip "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chrome-headless-shell-linux64.zip"; \
     unzip -q /tmp/chs.zip -d /opt; \
     mv /opt/chrome-headless-shell-linux64 /opt/chrome-headless-shell; \
     ln -s /opt/chrome-headless-shell/chrome-headless-shell /usr/local/bin/chrome-headless-shell; \
@@ -81,9 +82,10 @@ ENV PATH=/usr/local/go/bin:$PATH
 # Rust (versions.env's for native, nightly + emscripten target for web) -------------
 ENV RUSTUP_HOME=/opt/rustup
 RUN CARGO_HOME=/opt/cargo bash -c "curl -fsSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain ${RUST_VERSION}" \
- && CARGO_HOME=/opt/cargo /opt/cargo/bin/rustup toolchain install nightly --profile minimal --component rust-src \
- && CARGO_HOME=/opt/cargo /opt/cargo/bin/rustup target add wasm32-unknown-emscripten --toolchain nightly
-ENV PATH=/opt/cargo/bin:$PATH
+ && CARGO_HOME=/opt/cargo /opt/cargo/bin/rustup toolchain install "${RUST_NIGHTLY}" --profile minimal --component rust-src \
+ && CARGO_HOME=/opt/cargo /opt/cargo/bin/rustup target add wasm32-unknown-emscripten --toolchain "${RUST_NIGHTLY}"
+ENV PATH=/opt/cargo/bin:$PATH \
+    RUST_NIGHTLY=${RUST_NIGHTLY}
 
 # .NET ----------------------------------------------------------------------
 RUN curl -fsSL https://dot.net/v1/dotnet-install.sh | bash -s -- --version "${DOTNET_VERSION}" --install-dir /opt/dotnet
@@ -130,7 +132,7 @@ ARG ANDROID_NDK_VERSION
 ARG ANDROID_CMDLINE_TOOLS=11076708
 ENV ANDROID_HOME=/opt/android-sdk
 ENV ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION
-RUN set -eux; \
+RUN [ "$ANDROID" = 1 ] || exit 0; set -eux; \
     apt-get update && apt-get install -y --no-install-recommends openjdk-17-jdk-headless \
  && rm -rf /var/lib/apt/lists/*; \
     mkdir -p "$ANDROID_HOME/cmdline-tools"; \
@@ -146,7 +148,7 @@ RUN set -eux; \
 
 # Android export templates, debug keystore, and the editor settings Godot
 # needs to sign APK exports headlessly.
-RUN set -eux; \
+RUN [ "$ANDROID" = 1 ] || exit 0; set -eux; \
     for V in "${GODOT_VERSION}"; do \
         TVER="$(echo "$V" | tr - .)"; \
         mkdir -p "/root/.local/share/godot/export_templates/${TVER}"; \
@@ -174,7 +176,7 @@ RUN set -eux; \
     done
 
 # Rust android target (native lib for the rust APK) -------------------------
-RUN CARGO_HOME=/opt/cargo /opt/cargo/bin/rustup target add aarch64-linux-android \
+RUN [ "$ANDROID" = 1 ] || exit 0; CARGO_HOME=/opt/cargo /opt/cargo/bin/rustup target add aarch64-linux-android \
  || echo "WARNING: rust android target install failed"
 
 # Sign release APK exports with the debug keystore (benchmark builds are
@@ -189,6 +191,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libatk1.0-0t64 libatk-bridge2.0-0t64 libpango-1.0-0 libcairo2 \
     libclang-dev \
  && rm -rf /var/lib/apt/lists/*
+
+# Emscripten sets itself up on first use, which fails when that is scons with one
+# compiler for each processor.
+RUN bash -c 'source /opt/emsdk/emsdk_env.sh && echo "int main() { return 0; }" >/tmp/a.c \
+ && emcc /tmp/a.c -o /tmp/a.js && em++ -c -x c++ /tmp/a.c -o /tmp/a.o && rm /tmp/a.*'
+
+ARG GDEXT_WEB_REV
+ENV GDEXT_WEB_REV=${GDEXT_WEB_REV}
 
 # Caches (mount a volume at /cache to persist across runs) ------------------
 ENV CARGO_HOME=/cache/cargo \

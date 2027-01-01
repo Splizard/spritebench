@@ -1,0 +1,14 @@
+platform,language,median,min,max,passes,run,use
+macos,Go,206250,201563,215000,5,macos-20261231,result
+macos,Odin,206250,192188,210000,5,macos-20261230,result
+macos,C++,182500,173438,185000,5,macos-20261230,result
+macos,Rust (disengaged),127500,120704,130000,5,macos-20261230,result
+macos,C#,112500,110000,121250,5,macos-20261230-more,result
+macos,Rust (balanced),93750,87891,96250,5,macos-20261230,result
+macos,Swift,80860,79375,83204,5,macos-20261230-more,result
+macos,GDScript,70313,70313,75000,5,macos-20261230,result
+macos,C++,190000,173438,200000,5,macos-20261231,check
+macos,C++,180469,177500,187500,5,macos-20261230-check,check
+macos,Go (a653b385),136250,128907,140000,5,macos-20261231,check
+macos,Go (a653b385),136250,126563,137500,5,macos-20261230,check
+macos,Go (a653b385),127735,126563,135000,5,macos-20261230-check,check

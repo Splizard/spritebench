@@ -59,6 +59,9 @@ automatically into `~/spritebench-bench` on first run. All runners accept
 `--name`: reuse one results dir name across platforms to merge everything
 into a single chart (`assets/plot_final.py` collates the panels).
 
+To show the machines in the chart, put a `hardware.json` beside the CSVs and run
+`plot.py` there again; [csv/hardware.json](../csv/hardware.json) is an example.
+
 How it works
 ------------
 
@@ -77,7 +80,7 @@ How it works
   a folder of its own on the machine, installed on the first run that needs it;
   a new machine needs `run-windows.sh --setup` once before that.
 - All other toolchains are pinned via build args in the `Containerfile`
-  (Godot 4.6, Go, Rust stable+nightly, .NET, Swift, Odin + Toxin bindings,
+  (Godot 4.8, Go, Rust stable+nightly, .NET, Swift, Odin + Toxin bindings,
   emsdk, godot-cpp).
 
 Options
@@ -96,10 +99,11 @@ and Odin are native-only. A failing implementation never blocks the others;
 check the summary at the end of the run and the corresponding log file.
 
 The Rust web build compiles a patched copy (`rust-web/`, created at bench
-time) against gdext git master with `-Zbuild-std` and `panic=abort`: the
-published crate's codegen cannot parse the Godot 4.6 API dump, and current
-Rust nightlies only emit the new wasm-EH ABI, which Godot's legacy-EH web
-templates cannot host unless the module needs no exception handling at all.
+time) with `-Zbuild-std` and `panic=abort`, on the nightly that `versions.env`
+names: current nightlies only emit the new wasm-EH ABI, which Godot's
+legacy-EH web templates cannot host unless the module needs no exception
+handling at all. It takes gdext at `GDEXT_WEB_REV`, because the 0.5.6 release
+does not build for the web. Leave that empty once a release does.
 
 Caveats
 -------
