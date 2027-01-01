@@ -14,6 +14,8 @@
 #   --identity <sha1>   which signing key, if there are several
 #   --profile <file>    which provisioning profile
 #   --udid <udid>       the iPhone, default the one plugged into the second Mac
+#   --only <app>        sign only this app (odin, cpp, ...), into a folder of its
+#                       own, signed-<app>; the others stay as they are
 #   --rehearse          do everything with a throwaway signature instead: no
 #                       keychain, no profile, and the result does not install
 set -euo pipefail
@@ -56,8 +58,9 @@ sign_all() {
     cd "$HOME/$DIR"
     TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
     local ipa n app bundle ids="" out=signed prof="" team f why found
-    ls unsigned/*.ipa >/dev/null 2>&1 || die "no apps in ~/$DIR/unsigned; run build-ios.sh first"
-    for ipa in unsigned/*.ipa; do
+    [ -z "$ONLY" ] || out=signed-$ONLY
+    ls unsigned/${ONLY:-*}.ipa >/dev/null 2>&1 || die "no apps in ~/$DIR/unsigned; run build-ios.sh first"
+    for ipa in unsigned/${ONLY:-*}.ipa; do
         n=$(basename "$ipa" .ipa)
         mkdir -p "$TMP/$n"
         unzip -q "$ipa" -d "$TMP/$n"
@@ -66,7 +69,7 @@ sign_all() {
     done
 
     if [ -n "$REHEARSE" ]; then
-        IDENTITY=-; out=rehearsed
+        IDENTITY=-; out=rehearsed${ONLY:+-$ONLY}
         echo "rehearsal: a throwaway signature, no keychain and no profile"
     else
         if [ -z "$KEYCHAIN" ]; then
@@ -107,7 +110,7 @@ codesign may use the key: run the same command in Terminal on that Mac, see
 the last lines of this script for how it starts there)"
     [ -z "$REHEARSE" ] || hint=""
     rm -rf "$out.new"; mkdir "$out.new"
-    for ipa in unsigned/*.ipa; do
+    for ipa in unsigned/${ONLY:-*}.ipa; do
         n=$(basename "$ipa" .ipa)
         app=$(echo "$TMP/$n"/Payload/*.app)
         bundle=$(field "$app/Info.plist" CFBundleIdentifier)
@@ -139,33 +142,36 @@ ENT
 }
 
 if [ "${1:-}" = --on-the-mac ]; then
-    KEYCHAIN=$2 IDENTITY=$3 PROFILE=$4 UDID=$5 REHEARSE=$6
+    KEYCHAIN=$2 IDENTITY=$3 PROFILE=$4 UDID=$5 REHEARSE=$6 ONLY=${7:-}
     sign_all
     exit
 fi
 
 # ---- on the computer with the repo ---------------------------------------
 
-KEYCHAIN="" IDENTITY="" PROFILE="" UDID="" REHEARSE=""
+KEYCHAIN="" IDENTITY="" PROFILE="" UDID="" REHEARSE="" ONLY=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --keychain) KEYCHAIN=$2; shift 2 ;;
         --identity) IDENTITY=$2; shift 2 ;;
         --profile)  PROFILE=$2; shift 2 ;;
         --udid)     UDID=$2; shift 2 ;;
+        --only)     ONLY=$2; shift 2 ;;
         --rehearse) REHEARSE=1; shift ;;
         *) sed -n '2,/^set /s/^# \{0,1\}//p' "$0"; exit 1 ;;
     esac
 done
 [ -n "$UDID" ] || UDID=$(ssh -o BatchMode=yes "$PHONE_HOST" '/opt/homebrew/bin/idevice_id -l' | head -1)
 [ -n "$UDID" ] || die "no iPhone on $PHONE_HOST"
+[[ "$ONLY" =~ ^[a-z]*$ ]] || die "no such app: $ONLY"
 out=signed; [ -z "$REHEARSE" ] || out=rehearsed
+out=$out${ONLY:+-$ONLY}
 
 # On the Mac itself this is: bash ~/spritebench-phones/out/sign-ios.sh
-# --on-the-mac <keychain> <identity> <profile> <udid> "", with "" for each
+# --on-the-mac <keychain> <identity> <profile> <udid> "" "", with "" for each
 # that it should find by itself.
 scp -q "$0" "$BUILD_HOST:$DIR/sign-ios.sh"
-printf -v args ' %q' "$KEYCHAIN" "$IDENTITY" "$PROFILE" "$UDID" "$REHEARSE"
+printf -v args ' %q' "$KEYCHAIN" "$IDENTITY" "$PROFILE" "$UDID" "$REHEARSE" "$ONLY"
 tty=-t; [ -t 0 ] || tty=-T
 ssh $tty "$BUILD_HOST" "bash $DIR/sign-ios.sh --on-the-mac$args"
 echo "Copying to $PHONE_HOST"
