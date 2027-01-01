@@ -77,6 +77,7 @@ args+=(
     # any local edit to the driver or the plot. They live beside this script
     # and are versioned with it, so the working copy is the authoritative one.
     -v "$(pwd)/scripts":/opt/bench/scripts:ro
+    -v "$(pwd)/versions.env":/opt/bench/versions.env:ro
     -v "$(pwd)/assets":/opt/bench/assets:ro)
 
 # gd downloads what it needs to there (zig, and Godot as a library), as it would
