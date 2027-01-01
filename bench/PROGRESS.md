@@ -33,10 +33,20 @@ indexes the new files, and a pass during that gave 15,933.
 **Odin, 2 January 2027**: the benchmark moved from the bindings of February 2026 to
 the newest Toxin (`32b37cf`, October 2026), which `scripts/odin_bindings.sh` installs
 and completes for the Godot in use. The sprites and the measurement are unchanged.
-**All Odin results in this set are still from the old bindings.** Side by side on the
-Linux machine, headless, six runs each while other work was going on: old 88,750 to
-93,750 (median 91,953), new 89,063 to 110,157 (median 103,437). The Android app builds;
-not yet tried: running it on a phone, the iPhone build, Windows, macOS and the image.
+Odin alone was measured again, five passes each, with nothing left out:
+
+| | New bindings | February's |
+|---|--:|--:|
+| Windows (Surface) | 39,687 (37,500 to 40,625) | 35,157 (34,571 to 35,937) |
+| Linux | 175,782 (127,735 to 203,907) | 157,032 (132,500 to 167,500) |
+| Android (Galaxy S10) | 41,250 (19,843 to 41,875) | 39,258 (39,258 to 41,250) |
+| iOS (iPhone 8) | 61,524 (59,766 to 63,750) | 63,125 (60,938 to 63,750) |
+
+**The result folders, `csv/` and the charts still have February's numbers.** The runs are
+`surface-`, `linux-`, `galaxy-s10-` and `iphone-8-odin-20270102` in `bench/results` on the
+Linux machine. February's passes took turns with the other languages, these did not. On
+Linux another program used one core all the time. macOS was not measured again, and
+`setup_macos.sh` and a new build of the image were not tried with the new bindings.
 
 **Linux and web, next run**: set the versions in `versions.env`, then
 `./run.sh --repeats 5`. The image is 10.9 GB, and a first run compiles for about ten
