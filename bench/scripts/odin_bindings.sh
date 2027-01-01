@@ -26,6 +26,8 @@ cd "$t"
 rm -rf GD_Classes Toxin/classes .made-for
 "$godot" --headless --dump-extension-api >api.log 2>&1 || true
 [ -s extension_api.json ] || { echo "Godot wrote no extension_api.json" >&2; cat api.log >&2; exit 1; }
+# They keep every file open that they write, over a thousand; macOS allows 256.
+ulimit -n 4096 2>/dev/null || true
 for p in classes_parser wrapper_parser; do
     "$odin" run "$p" >"$p.log" 2>&1 || { tail -20 "$p.log" >&2; exit 1; }
 done
