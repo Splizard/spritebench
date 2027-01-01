@@ -197,8 +197,8 @@ z
    </g>
    <g id="patch_4">
     <path d="M 114.6275 103.721187 
-L 485.689244 103.721187 
-L 485.689244 127.661312 
+L 476.278237 103.721187 
+L 476.278237 127.661312 
 L 114.6275 127.661312 
 z
 " clip-path="url(#p45cb0c21aa)" style="fill: #257de0"/>
@@ -257,12 +257,12 @@ L 581.210089 72.16375
     <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #191919" x="589.210089" y="74.761406" transform="rotate(-0 589.210089 74.761406)">78,125</text>
    </g>
    <g id="line2d_28">
-    <path d="M 472.833608 115.69125 
+    <path d="M 465.944351 115.69125 
 L 489.363123 115.69125 
 " clip-path="url(#p45cb0c21aa)" style="fill: none; stroke: #191919; stroke-width: 1.2; stroke-linecap: square"/>
    </g>
    <g id="text_19">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #191919" x="497.363123" y="118.288906" transform="rotate(-0 497.363123 118.288906)">63,125</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #191919" x="497.363123" y="118.288906" transform="rotate(-0 497.363123 118.288906)">61,524</text>
    </g>
    <g id="line2d_29">
     <path d="M 421.170057 159.21875 
@@ -331,11 +331,11 @@ z
    </g>
    <g id="PathCollection_2">
     <g clip-path="url(#p45cb0c21aa)">
-     <use xlink:href="#m26963c794f" x="485.689244" y="115.69125" style="fill: #191919; stroke: #ffffff"/>
-     <use xlink:href="#m26963c794f" x="489.363123" y="115.69125" style="fill: #191919; stroke: #ffffff"/>
-     <use xlink:href="#m26963c794f" x="472.833608" y="115.69125" style="fill: #191919; stroke: #ffffff"/>
-     <use xlink:href="#m26963c794f" x="489.363123" y="115.69125" style="fill: #191919; stroke: #ffffff"/>
      <use xlink:href="#m26963c794f" x="476.278237" y="115.69125" style="fill: #191919; stroke: #ffffff"/>
+     <use xlink:href="#m26963c794f" x="489.363123" y="115.69125" style="fill: #191919; stroke: #ffffff"/>
+     <use xlink:href="#m26963c794f" x="479.722865" y="115.69125" style="fill: #191919; stroke: #ffffff"/>
+     <use xlink:href="#m26963c794f" x="465.944351" y="115.69125" style="fill: #191919; stroke: #ffffff"/>
+     <use xlink:href="#m26963c794f" x="465.944351" y="115.69125" style="fill: #191919; stroke: #ffffff"/>
     </g>
    </g>
    <g id="PathCollection_3">

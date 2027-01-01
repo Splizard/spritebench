@@ -26,6 +26,8 @@ NAMES = {
     "cpp": "C++", "odin": "Odin", "graphicsgd": "Go", "cs": "C#",
     "rustdisengaged": "Rust (disengaged)", "rustbalanced": "Rust (balanced)",
     "swift": "Swift", "gds": "GDScript",
+    # Odin with Toxin's bindings of February 2026, renamed like Go's below
+    "odin-9b4652e": "Odin (9b4652e)",
     # earlier versions of graphics.gd, where a newer one has the Go row: rename
     # their files to these. Never list them, so that they are only a "check".
     "graphicsgdfirst": "Go (a653b385)", "graphicsgd-636d7f376": "Go (636d7f376)",

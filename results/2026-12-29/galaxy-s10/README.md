@@ -8,7 +8,7 @@ charged.
 | Language | Median | Lowest | Highest |
 |---|--:|--:|--:|
 | Go | **48,125** | 45,704 | 48,750 |
-| Odin | **39,258** | 39,258 | 41,250 |
+| Odin | **41,250** | 19,843 | 41,875 |
 | C++ | **37,500** | 34,863 | 38,125 |
 | GDScript | **10,840** | 10,254 | 11,093 |
 | Rust (disengaged) | **8,370** | 4,650 | 9,921 |
@@ -35,7 +35,7 @@ differences:
 
 | Language | On the Galaxy |
 |---|---|
-| Odin | built for Android 10 or newer; the bindings needed a small repair, since replaced with newer ones |
+| Odin | built for Android 10 or newer |
 | C# | the project targets .NET 10 (Godot's editor moved it there) |
 | Go | graphics.gd `346a3e2c4`, with the fast callbacks (fastcb) |
 
@@ -51,12 +51,15 @@ How it was measured
   to 32 °C, not 35. C++ held 35,157 then (33,510 to 37,500), less than the day before, so
   Go's gain is not from that. The order in each pass was not as even as in the set: C++
   went first in three of the five.
+- Odin ran on 2 January 2027 with newer bindings, by itself, and the phone was cooler: 29
+  to 32 °C.
 
 How to read it
 --------------
 
 - The search starts at 20,000 sprites. Odin, C++ and Go hold that at once, and
-  their passes agree well.
+  their passes agree well, but for one of Odin's: it missed 20,000 at the first step,
+  after which the search cannot go above that, and ended at 19,843. Cause unknown.
 - The others do not, and the search halves the count. With less to do, the phone
   lowers its processor's speed, often too far, and then frames come late at the
   lower count as well. How far it goes differs from run to run. It is the phone's
@@ -78,6 +81,20 @@ How to read it
 - The table still shows the five passes and nothing else: this is what the phone does
   when it is left alone. Android's fixed performance mode had no effect on it.
 - Noting the speed is itself a little work for the phone and may keep it faster.
+
+Odin's two versions
+-------------------
+
+Same phone, same benchmark, five passes each. In `passes.csv` the older one is
+"Odin (9b4652e)". Only the bindings changed, and what the benchmark's own code needed to
+run with them.
+
+| Bindings | Median | Range |
+|---|--:|--:|
+| Toxin `9b4652e` and Godot_Odin_Binds `958d411`, both of February 2026 | 39,258 | 39,258 to 41,250 |
+| Toxin `32b37cf` of 24 October 2026 | 41,250 | 19,843 to 41,875 |
+
+Apart from the low pass the two give nearly the same numbers.
 
 Go's two versions
 -----------------

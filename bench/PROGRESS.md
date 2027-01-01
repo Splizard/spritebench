@@ -42,11 +42,10 @@ Odin alone was measured again, five passes each, with nothing left out:
 | Android (Galaxy S10) | 41,250 (19,843 to 41,875) | 39,258 (39,258 to 41,250) |
 | iOS (iPhone 8) | 61,524 (59,766 to 63,750) | 63,125 (60,938 to 63,750) |
 
-**The result folders, `csv/` and the charts still have February's numbers.** The runs are
-`surface-`, `linux-`, `galaxy-s10-` and `iphone-8-odin-20270102` in `bench/results` on the
-Linux machine. February's passes took turns with the other languages, these did not. On
-Linux another program used one core all the time. macOS was not measured again, and
-`setup_macos.sh` and a new build of the image were not tried with the new bindings.
+The results have the new numbers, with February's passes kept as "Odin (9b4652e)".
+February's passes took turns with the other languages, these did not. macOS was not
+measured again and still has February's bindings. `setup_macos.sh` and a new build of
+the image were not tried with the new ones.
 
 **Linux and web, next run**: set the versions in `versions.env`, then
 `./run.sh --repeats 5`. The image is 10.9 GB, and a first run compiles for about ten

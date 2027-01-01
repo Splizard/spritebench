@@ -1,4 +1,9 @@
 platform,language,run,pass,sprites,target_fps,fps_at_max,use
+windows,Odin,surface-odin-20270102,1,40625,60,57.86,result
+windows,Odin,surface-odin-20270102,2,38086,60,60.00,result
+windows,Odin,surface-odin-20270102,3,39687,60,60.00,result
+windows,Odin,surface-odin-20270102,4,40000,60,59.32,result
+windows,Odin,surface-odin-20270102,5,37500,60,64.05,result
 windows,C++,windows-go2-20261231,1,39375,60,58.49,check
 windows,C++,windows-go2-20261231,2,37207,60,60.0,check
 windows,C++,windows-go2-20261231,3,37500,60,60.0,check
@@ -14,11 +19,6 @@ windows,C++,latest-20261229,2,32960,60,61.26,result
 windows,C++,latest-20261229,3,33985,60,67.2,result
 windows,C++,latest-20261229,4,37500,60,57.93,result
 windows,C++,latest-20261229,5,36562,60,60.0,result
-windows,Odin,latest-20261229,1,35157,60,60.00,result
-windows,Odin,latest-20261229,2,34571,60,60.00,result
-windows,Odin,latest-20261229,3,35937,60,58.56,result
-windows,Odin,latest-20261229,4,35157,60,60.00,result
-windows,Odin,latest-20261229,5,35625,60,58.46,result
 windows,C#,latest-20261229,1,24024,60,60.00,result
 windows,C#,latest-20261229,2,24610,60,57.26,result
 windows,C#,latest-20261229,3,25937,60,57.52,result
@@ -44,6 +44,11 @@ windows,Go (a653b385),latest-20261229,2,27812,60,59.56,check
 windows,Go (a653b385),latest-20261229,3,26368,60,60.00,check
 windows,Go (a653b385),latest-20261229,4,26368,60,60.00,check
 windows,Go (a653b385),latest-20261229,5,22852,60,61.68,check
+windows,Odin (9b4652e),latest-20261229,1,35157,60,60.00,check
+windows,Odin (9b4652e),latest-20261229,2,34571,60,60.00,check
+windows,Odin (9b4652e),latest-20261229,3,35937,60,58.56,check
+windows,Odin (9b4652e),latest-20261229,4,35157,60,60.00,check
+windows,Odin (9b4652e),latest-20261229,5,35625,60,58.46,check
 windows,Swift,latest-20261229-swift,1,21387,60,57.25,result
 windows,Swift,latest-20261229-swift,2,22187,60,60.00,result
 windows,Swift,latest-20261229-swift,3,19227,60,68.57,result

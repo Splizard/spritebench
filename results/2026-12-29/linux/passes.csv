@@ -1,4 +1,9 @@
 platform,language,run,pass,sprites,target_fps,fps_at_max,use
+linux,Odin,linux-odin-20270102,1,127735,60,60.00,result
+linux,Odin,linux-odin-20270102,2,166407,60,60.68,result
+linux,Odin,linux-odin-20270102,3,203907,60,61.44,result
+linux,Odin,linux-odin-20270102,4,175782,60,60.03,result
+linux,Odin,linux-odin-20270102,5,187500,60,57.58,result
 linux,C++,linux-go2-20261231,1,130000,60,60.0,check
 linux,C++,linux-go2-20261231,2,123750,60,60.0,check
 linux,C++,linux-go2-20261231,3,119532,60,60.0,check
@@ -14,11 +19,6 @@ linux,C++,linux-20261231,2,136250,60,57.56,result
 linux,C++,linux-20261231,3,126563,60,60.58,result
 linux,C++,linux-20261231,4,135000,60,57.36,result
 linux,C++,linux-20261231,5,116016,60,60.23,result
-linux,Odin,linux-20261231,1,154688,60,61.59,result
-linux,Odin,linux-20261231,2,162500,60,57.33,result
-linux,Odin,linux-20261231,3,132500,60,57.42,result
-linux,Odin,linux-20261231,4,167500,60,60.00,result
-linux,Odin,linux-20261231,5,157032,60,61.46,result
 linux,C#,linux-20261231,1,89063,60,60.88,result
 linux,C#,linux-20261231,2,91250,60,57.91,result
 linux,C#,linux-20261231,3,95000,60,57.31,result
@@ -47,6 +47,11 @@ linux,GDScript,linux-20261231,5,45000,60,58.08,result
 linux,Go (360a22d25),linux-20261231,1,113672,60,61.13,check
 linux,Go (360a22d25),linux-20261231,2,114844,60,60.74,check
 linux,Go (360a22d25),linux-20261231,3,113672,60,60.00,check
+linux,Odin (9b4652e),linux-20261231,1,154688,60,61.59,check
+linux,Odin (9b4652e),linux-20261231,2,162500,60,57.33,check
+linux,Odin (9b4652e),linux-20261231,3,132500,60,57.42,check
+linux,Odin (9b4652e),linux-20261231,4,167500,60,60.00,check
+linux,Odin (9b4652e),linux-20261231,5,157032,60,61.46,check
 linux,C++,linux-go-20261231,1,116250,60,59.5,check
 linux,C++,linux-go-20261231,2,114844,60,61.16,check
 linux,C++,linux-go-20261231,3,120704,60,60.9,check

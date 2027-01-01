@@ -1,4 +1,9 @@
 platform,language,run,pass,sprites,target_fps,fps_at_max,use
+ios,Odin,iphone-8-odin-20270102,1,61524,60,60.00,result
+ios,Odin,iphone-8-odin-20270102,2,63750,60,60.00,result
+ios,Odin,iphone-8-odin-20270102,3,62110,60,60.00,result
+ios,Odin,iphone-8-odin-20270102,4,59766,60,60.00,result
+ios,Odin,iphone-8-odin-20270102,5,59766,60,60.00,result
 ios,C++,iphone-8-20261231,1,56250,60,60.0,check
 ios,C++,iphone-8-20261231,2,56250,60,60.0,check
 ios,C++,iphone-8-20261231,3,52735,60,60.0,check
@@ -14,11 +19,6 @@ ios,C++,iphone-8-20261230,2,52149,60,60.0,result
 ios,C++,iphone-8-20261230,3,52735,60,60.0,result
 ios,C++,iphone-8-20261230,4,53907,60,60.0,result
 ios,C++,iphone-8-20261230,5,54375,60,60.0,result
-ios,Odin,iphone-8-20261230,1,63125,60,60.00,result
-ios,Odin,iphone-8-20261230,2,63750,60,60.00,result
-ios,Odin,iphone-8-20261230,3,60938,60,60.00,result
-ios,Odin,iphone-8-20261230,4,63750,60,60.00,result
-ios,Odin,iphone-8-20261230,5,61524,60,60.00,result
 ios,C#,iphone-8-20261230,1,28437,60,60.00,result
 ios,C#,iphone-8-20261230,2,26368,60,60.00,result
 ios,C#,iphone-8-20261230,3,28437,60,60.00,result
@@ -45,3 +45,8 @@ ios,Go (a653b385),iphone-8-20261230,2,43360,60,60.00,check
 ios,Go (a653b385),iphone-8-20261230,3,50625,60,60.00,check
 ios,Go (a653b385),iphone-8-20261230,4,41200,60,60.00,check
 ios,Go (a653b385),iphone-8-20261230,5,44375,60,60.00,check
+ios,Odin (9b4652e),iphone-8-20261230,1,63125,60,60.00,check
+ios,Odin (9b4652e),iphone-8-20261230,2,63750,60,60.00,check
+ios,Odin (9b4652e),iphone-8-20261230,3,60938,60,60.00,check
+ios,Odin (9b4652e),iphone-8-20261230,4,63750,60,60.00,check
+ios,Odin (9b4652e),iphone-8-20261230,5,61524,60,60.00,check

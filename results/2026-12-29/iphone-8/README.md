@@ -7,7 +7,7 @@ out. iPhone 8 (iPhone10,1), iOS 16.7.16, plugged in and fully charged.
 | Language | Median | Lowest | Highest |
 |---|--:|--:|--:|
 | Go | **78,125** | 73,829 | 79,375 |
-| Odin | **63,125** | 60,938 | 63,750 |
+| Odin | **61,524** | 59,766 | 63,750 |
 | C++ | **52,735** | 52,149 | 54,375 |
 | Rust (disengaged) | **31,875** | 30,176 | 31,875 |
 | C# | **28,437** | 26,368 | 29,062 |
@@ -32,7 +32,7 @@ differences:
 
 | Language | On the iPhone |
 |---|---|
-| Odin | built for iOS 15 or newer; the bindings needed a small repair, since replaced with newer ones |
+| Odin | built for iOS 15 or newer |
 | C# | the project targets .NET 10 (Godot's editor moved it there), compiled ahead of time |
 | Go | graphics.gd `346a3e2c4`, with the fast callbacks (fastcb) |
 
@@ -48,6 +48,8 @@ How it was measured
   turned off. The battery went from 27.1 to 32.6 °C, cooler than the day before. C++ held
   55,000 then (52,149 to 56,250), so the phone may have been a little faster, by less
   than what sets Go apart.
+- Odin ran on 2 January 2027 with newer bindings, by itself. The battery went from 28.7
+  to 31.4 °C.
 
 How to read it
 --------------
@@ -55,9 +57,23 @@ How to read it
 - A phone lowers its processor's speed when an app leaves it time, which can cost
   the languages below 20,000 some sprites (see the Galaxy S10). iOS does not show
   that speed, so it was not checked here; the passes do agree well.
-- One trial round before this, with 30 seconds of rest, gave Odin 59,766, C++
-  51,563, Go 44,375, Rust 31,875 and 15,000, C# 27,812 and GDScript 21,973. It
-  is not part of the five passes.
+- One trial round before the first set, with 30 seconds of rest, gave Odin (older
+  bindings) 59,766, C++ 51,563, Go 44,375, Rust 31,875 and 15,000, C# 27,812 and
+  GDScript 21,973. It is not part of the five passes.
+
+Odin's two versions
+-------------------
+
+Same phone, same benchmark, five passes each. In `passes.csv` the older one is
+"Odin (9b4652e)". Only the bindings changed, and what the benchmark's own code needed to
+run with them.
+
+| Bindings | Median | Range |
+|---|--:|--:|
+| Toxin `9b4652e` and Godot_Odin_Binds `958d411`, both of February 2026 | 63,125 | 60,938 to 63,750 |
+| Toxin `32b37cf` of 24 October 2026 | 61,524 | 59,766 to 63,750 |
+
+The ranges overlap: no difference to speak of.
 
 Go's two versions
 -----------------
