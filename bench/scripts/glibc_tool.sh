@@ -19,6 +19,15 @@ for v in ANDROID_HOME ANDROID_NDK_ROOT ODIN_ROOT ODIN_ANDROID_NDK CARGO_TARGET_D
          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER; do
     [ -n "${!v:-}" ] && env+=(-e "$v=${!v}")
 done
+# Odin links its own programs (the bindings' parsers) with clang, which the
+# image does not have; gcc does as well. Android's own clang is not touched.
+path=$D/tools/rust-linux/bin
+if [ "$(basename "$0")" = odin ]; then
+    path=$D/cache/linkbin
+    mkdir -p "$path"
+    printf '#!/bin/sh\nexec gcc "$@"\n' >"$path/clang"
+    chmod +x "$path/clang"
+fi
 # Cargo fetches the crates of Cargo.toml; nothing else needs the network.
 net=none
 [ "$(basename "$0")" = cargo ] && net=host
@@ -27,5 +36,5 @@ net=none
 # stand-in it would download the image again into that.
 HOME=${REAL_HOME:-$HOME} exec podman run --rm --pull never --network "$net" -v "$D:$D" -w "$PWD" \
     -e HOME="$D/home" -e CARGO_HOME="$D/cache/cargo" -e PYTHONPATH="$D/tools/scons" \
-    -e PATH="$D/tools/rust-linux/bin:/usr/local/bin:/usr/bin:/bin" \
+    -e PATH="$path:/usr/local/bin:/usr/bin:/bin" \
     "${env[@]}" "$IMAGE" "${run[@]}" "$@"

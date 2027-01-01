@@ -1,10 +1,11 @@
 package main
 
-import "shared:Toxin"
-import Classes "shared:Godot_Odin_Binds/GD_Classes"
-import GDW "shared:GDWrapper"
-import "shared:GDWrapper/gdAPI"
-import GDE "shared:GDWrapper/gdAPI/gdextension"
+import "shared:Toxin/Toxin"
+import class "shared:Toxin/Toxin/classes"
+import Classes "shared:Toxin/GD_Classes"
+import GDW "shared:Toxin/GDWrapper"
+import "shared:Toxin/GDWrapper/gdAPI"
+import GDE "shared:Toxin/GDWrapper/gdAPI/gdextension"
 import "core:fmt"
 import "core:os"
 import "base:runtime"
@@ -22,36 +23,27 @@ when ODIN_PLATFORM_SUBTARGET == .Android {
     android_main :: proc "c" (app: rawptr) {}
 }
 
-init:: proc ()  {
-    Toxin.scene_inits[0] = &THIS_CLASS_NAME_deets
-
-
-    Toxin.myMainLoopCallbacks.startup_func = MainLoopStartupCallback
-    Toxin.myMainLoopCallbacks.frame_func = MainLoopFrameCallback
-    gdAPI.RegisterMainLoopCallbacks(GDW.Library, &Toxin.myMainLoopCallbacks)
-
-    //Register custom class.
-    THIS_CLASS_NAME_deets.registerer->self_register(.INITIALIZATION_SCENE)
+@(export)
+godot_entry_init :: proc "c" (p_get_proc_address: GDE.InterfaceGetProcAddress, p_library: GDE.ClassDB, initialization: ^GDE.Initialization) -> b8 {
+    context = runtime.default_context()
+    append(&setup.classes.scene, &THIS_CLASS_NAME_deets)
+    return Toxin.toxin_entry(p_get_proc_address, p_library, initialization, &setup)
 }
 
-@(init)
-asdf :: proc "contextless" () {
-    Toxin.inits.scene = init
-    Toxin.scene_inits[0] = &THIS_CLASS_NAME_deets
+setup: Toxin.inits_deinits = {
+    core_init = proc "c" (userdata: rawptr) {
+        context = runtime.default_context()
+        Toxin.register_mainloop_callbacks({
+            startup_func = MainLoopStartupCallback,
+            frame_func = MainLoopFrameCallback,
+        })
+    },
 }
 
-scene_tree_obj: ^GDW.Object
-root_node_instance: ^GDW.Object
-
-//Using these class methods.
 texture: Classes.Texture2D
-Texture_Class: Classes.Sprite2D_MethodBind_List
-Node2D_Class: Classes.Node2D_MethodBind_List
-Node_Class: Classes.Node_MethodBind_List
-OS_Class: Classes.OS_MethodBind_List
-DisplayServer_Class: Classes.DisplayServer_MethodBind_List
-SceneTree_Class: Classes.SceneTree_MethodBind_List
 os_obj: Classes.OS
+scene_tree_obj: Toxin.ObjectPtr
+root: Toxin.ObjectPtr
 
 // Sprites-at-target benchmark: find the largest sprite count this language
 // sustains at the target frame rate. The target is the screen refresh rate
@@ -77,7 +69,7 @@ verify_step::16
 
 target: f64 = 60
 times: [window_measure]f64
-sprites: [dynamic]^GDW.Object
+sprites: [dynamic]Toxin.ObjectPtr
 lo: int = 0
 hi: int = 0
 rounds: int = 0
@@ -93,11 +85,13 @@ window_frame: int = 0
 set_count :: proc(n: int) {
     for len(sprites) > n {
         s := pop(&sprites)
-        Node_Class.queue_free->m_call(s)
+        class.Node_queue_free(s)
     }
     for len(sprites) < n {
-        inst := gdAPI.ClassDB.ConstructObject(&THIS_CLASS_NAME_deets.SN)
-        GDW.addChild(root, &inst)
+        inst := Toxin.instantiate(&THIS_CLASS_NAME_deets)
+        readable: Toxin.Bool = false
+        internal: Classes.Node_InternalMode = .INTERNAL_MODE_DISABLED
+        class.Node_add_child(root, &inst, &readable, &internal)
         append(&sprites, inst)
     }
     window_frame = 0
@@ -112,9 +106,7 @@ new_gdstring :: proc(text: cstring) -> GDW.gdstring {
 has_feature :: proc(tag: cstring) -> bool {
     tagS := new_gdstring(tag)
     defer GDW.gdstring_M_List.Destroy(&tagS)
-    r: GDW.Bool
-    OS_Class.has_feature->m_call(os_obj, {&tagS}, &r)
-    return bool(r)
+    return bool(class.OS_has_feature(os_obj, &tagS))
 }
 
 // Print through Godot rather than stdout so the line reaches logcat / the JS
@@ -129,14 +121,14 @@ godot_print :: proc(text: cstring) {
     s := new_gdstring(text)
     defer GDW.gdstring_M_List.Destroy(&s)
     v: GDW.Variant
-    GDW.StringToVariant(&v, &s)
+    GDW.StringToVariant(&v, s)
     args := [1]rawptr{&v}
     print_fn(nil, cast(GDE.ConstTypePtrargs)raw_data(args[:]), 1)
 }
 
 quit_tree :: proc() {
     code: GDW.Int = 0
-    SceneTree_Class.quit->m_call(cast(Classes.SceneTree)scene_tree_obj, {&code})
+    class.SceneTree_quit(scene_tree_obj, &code)
 }
 
 report :: proc(count: int, fps: f64) {
@@ -147,8 +139,7 @@ report :: proc(count: int, fps: f64) {
         // iOS os_log redacts dynamic strings as <private>, so console
         // scraping is useless. Write to the app sandbox and pull it off
         // the device via AFC (see run-ios.sh).
-        dir: GDW.gdstring
-        OS_Class.get_user_data_dir->m_call(os_obj, nil, &dir)
+        dir := class.OS_get_user_data_dir(os_obj)
         buf: [512]u8
         n := gdAPI.Strings_Utils.ToUtf8Chars(&dir, raw_data(buf[:]), len(buf))
         path := fmt.aprintf("%s/spritebench_results.csv", string(buf[:n]))
@@ -180,8 +171,7 @@ MainLoopFrameCallback :: proc "c" () {
     if done {
         return
     }
-    delta:Toxin.float=0
-    Node_Class.get_process_delta_time->m_call(root, r_ret = &delta)
+    delta := class.Node_get_process_delta_time(root)
     global_frame+=1
     if global_frame <= global_warmup {
         return
@@ -264,42 +254,36 @@ MainLoopFrameCallback :: proc "c" () {
         set_count((lo + hi) / 2)
     }
 }
-root:^Toxin.Object
 MainLoopStartupCallback :: proc "c" () {
     context = runtime.default_context()
 
-    Classes.Sprite2D_Init_(&Texture_Class)
-    Classes.Node2D_Init_(&Node2D_Class)
-    Classes.Node_Init_(&Node_Class)
-    Classes.OS_Init_(&OS_Class)
-    Classes.DisplayServer_Init_(&DisplayServer_Class)
-    Classes.SceneTree_Init_(&SceneTree_Class)
-    os_obj = cast(Classes.OS)gdAPI.GlobalGetSingleton(GDW.GDClass_StringName_get(.OS))
+    class.Sprite2D_Init()
+    class.Node2D_Init()
+    class.Node_Init()
+    class.OS_Init()
+    class.DisplayServer_Init()
+    class.SceneTree_Init()
+    class.ResourceLoader_Init()
+    os_obj = gdAPI.GlobalGetSingleton(Classes.GDClass_StringName_get(.OS))
+
+    cache_mode: Classes.ResourceLoader_CacheMode = .CACHE_MODE_REUSE
+    texture = Toxin.loadResource("res://icon.svg", "Texture2D", &cache_mode)
 
     // Target the screen refresh rate where one is known (mobile); headless
     // desktop reports -1 and keeps the fixed 60 fps target.
-    ds := cast(Classes.DisplayServer)gdAPI.GlobalGetSingleton(GDW.GDClass_StringName_get(.DisplayServer))
+    ds := gdAPI.GlobalGetSingleton(Classes.GDClass_StringName_get(.DisplayServer))
     screen: GDW.Int = -1
-    refresh: GDW.float
-    DisplayServer_Class.screen_get_refresh_rate->m_call(ds, {&screen}, &refresh)
+    refresh := class.DisplayServer_screen_get_refresh_rate(ds, &screen)
     if refresh > 0 {
         target = f64(refresh)
     }
 
-    //Setup an object to hold the MainLoop object.
-    scene_tree_obj = GDW.getMainLoop()
-
-    //Fetch the root of the current sceneTree
-    root= GDW.getRoot()
-    scene:= GDW.get_current_scene()
-    Classes.Window_Init_(&Window_MethodBind_List)
-
-    //Create a class. Your extension registerations should all be done and all classes available at this point.
+    scene_tree_obj = Toxin.getMainLoop()
+    root = Toxin.getRoot()
+    scene := Toxin.get_current_scene()
 
     //A scene is not added when running editor mode unless there is already a default scene. Check for the scene before trying to add the child to it.
     if scene != nil {
-        //You can add a node directly to the root.
-        //Add the class to the root of the sceneTree
         trace = os.get_env_alloc("SPRITEBENCH_TRACE", context.allocator) != ""
         // Optional search seed (runner knob, not part of the metric): skips
         // the low ramp when a prior run already bracketed the answer.
@@ -312,5 +296,5 @@ MainLoopStartupCallback :: proc "c" () {
         set_count(n)
     } else {
         done = true
-    };
-};;
+    }
+}

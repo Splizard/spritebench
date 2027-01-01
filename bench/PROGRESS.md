@@ -24,6 +24,14 @@ nothing (its build was copied in).
 After a new set is unpacked, wait some ten minutes before measuring. Windows
 indexes the new files, and a pass during that gave 15,933.
 
+**Odin, 2 January 2027**: the benchmark moved from the bindings of February 2026 to
+the newest Toxin (`32b37cf`, October 2026), which `scripts/odin_bindings.sh` installs
+and completes for the Godot in use. The sprites and the measurement are unchanged.
+**All Odin results in this set are still from the old bindings.** Side by side on the
+Linux machine, headless, six runs each while other work was going on: old 88,750 to
+93,750 (median 91,953), new 89,063 to 110,157 (median 103,437). The Android app builds;
+not yet tried: running it on a phone, the iPhone build, Windows, macOS and the image.
+
 What Linux, web and macOS still need, found by reading the scripts; none of it was
 run. The phones, which were, follow after that.
 

@@ -4,24 +4,23 @@
 Test how impactful the FFI is on a basic parameter and redraw update.
 
 # Dependencies
-Godot Class details.
-import Classes "shared:Godot_Odin_Binds/GD_Classes"
-[GD_Classes](https://github.com/Ferinzz/Godot_Odin_Binds)
-
-Basic API, helper procedures, and builtin types
-import GDW "shared:GDWrapper"
-import "shared:GDWrapper/gdAPI"
-[GDWrapper](https://github.com/Ferinzz/Toxin/GDWrapper)
+[Toxin](https://github.com/Ferinzz/Toxin), the whole repository, in Odin's shared folder:
 
 Entry, Class Exporter, etc
-import "shared:Toxin"
-[Toxin](https://github.com/Ferinzz/Toxin/Toxin)
+import "shared:Toxin/Toxin"
 
-Package imports are expected to be in Odin's shared folder. Import headers are already setup in this package's headers.
+Basic API, helper procedures, and builtin types
+import GDW "shared:Toxin/GDWrapper"
+import "shared:Toxin/GDWrapper/gdAPI"
+
+Godot Class details and a procedure for each method. Toxin's two parsers make these from Godot's extension_api.json.
+import Classes "shared:Toxin/GD_Classes"
+import class "shared:Toxin/Toxin/classes"
 
 Github Commit
-Toxin/GDWrapper: 9b4652e
-GD_Classes: 958d411
+Toxin: 32b37cf
+
+`bench/scripts/odin_bindings.sh <odin-root> <godot>` does all of that.
 
 # Run
 Benchmarks were performed by running the following commands to export to a project called TopDown and run from Godot's exectuable. Adjust as needed.

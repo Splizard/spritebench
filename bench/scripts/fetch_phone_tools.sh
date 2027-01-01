@@ -52,7 +52,7 @@ rust() {
     mv "$dir.part" "$dir"
 }
 
-# odin <dir> <tar>: the compiler, with the bindings where it looks for them
+# odin <dir> <tar>: the compiler; odin_bindings.sh adds the bindings later
 odin() {
     local dir=$T/$1 src
     [ -x "$dir/odin" ] && return 0
@@ -61,22 +61,9 @@ odin() {
     rm -rf "$dir.part"; mkdir -p "$dir.part"
     tar -xzf "$src" -C "$dir.part"
     src=$(dirname "$(find "$dir.part" -maxdepth 3 -name odin -type f | head -1)")
-    clone_at https://github.com/Ferinzz/Toxin "$TOXIN_COMMIT" "$DL/toxin"
-    clone_at https://github.com/Ferinzz/Godot_Odin_Binds "$GD_CLASSES_COMMIT" "$DL/godot-odin-binds"
     mkdir -p "$src/shared"
-    cp -R "$DL/toxin/Toxin" "$DL/toxin/GDWrapper" "$src/shared/"
-    cp -R "$DL/godot-odin-binds" "$src/shared/Godot_Odin_Binds"
     mv "$src" "$dir"
     rm -rf "$dir.part"
-}
-
-clone_at() {
-    [ -d "$3" ] && return 0
-    echo "-- ${1##*/} at $2"
-    rm -rf "$3.part"
-    git clone -q "$1" "$3.part"
-    git -C "$3.part" checkout -q "$2"
-    mv "$3.part" "$3"
 }
 
 case ${1:-} in

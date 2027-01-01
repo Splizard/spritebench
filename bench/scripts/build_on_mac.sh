@@ -61,7 +61,7 @@ libraries() {
         cp "$t/aarch64-apple-ios/release/librust.dylib" "$p/bin/ios/" ;;
     odin)
         export ODIN_ROOT=$D/tools/odin-macos
-        bash "$D/repo/bench/scripts/patch_odin_bindings.sh" "$ODIN_ROOT" || return 1
+        bash "$D/repo/bench/scripts/odin_bindings.sh" "$ODIN_ROOT" "$GODOT" || return 1
         [ -f "$p/export_presets.cfg" ] || cp "$D/repo/bench/assets/odin_export_presets.cfg" "$p/export_presets.cfg"
         mkdir -p "$p/bin/ios"
         (cd "$p" && "$ODIN_ROOT/odin" build . -build-mode:shared -o:aggressive -out:bin/libgdexample.dylib \

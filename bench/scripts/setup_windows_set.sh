@@ -17,8 +17,9 @@ VERSIONS=$ROOT/repo/bench/versions.env
 S=$ROOT/sets/$SET
 DL=$ROOT/dl
 
-# The versions this machine uses; those of other platforms may come and go.
-mine() { grep -E '^[A-Z]' "$1" | grep -vE '^(ANDROID_|ODIN_LINUX|ODIN_MACOS)'; }
+# The versions this machine uses; those of other platforms may come and go, and
+# the Odin bindings look after themselves (odin_bindings.sh).
+mine() { grep -E '^[A-Z]' "$1" | grep -vE '^(ANDROID_|ODIN_LINUX|ODIN_MACOS|TOXIN_|GD_CLASSES_)'; }
 if [ -f "$S/versions.env" ]; then
     if diff <(mine "$S/versions.env") <(mine "$VERSIONS"); then
         exit 0
@@ -131,14 +132,11 @@ clone_at() {
     mv "$3.part" "$3"
 }
 
-# Odin and its bindings, which it looks for in shared/ -----------------------
+# Odin ------------------------------------------------------------------------
 if [ ! -d "$S/odin" ]; then
     zip=$(fetch "https://github.com/odin-lang/Odin/releases/download/$ODIN_VERSION/$ODIN_ZIP")
     unpack "$zip" "$S/odin" dist
 fi
-clone_at https://github.com/Ferinzz/Toxin "$TOXIN_COMMIT" "$S/toxin"
-clone_at https://github.com/Ferinzz/Godot_Odin_Binds "$GD_CLASSES_COMMIT" "$S/odin/shared/Godot_Odin_Binds"
-cp -r "$S/toxin/Toxin" "$S/toxin/GDWrapper" "$S/odin/shared/"
 
 # godot-cpp -----------------------------------------------------------------
 clone_at https://github.com/godotengine/godot-cpp "$GODOT_CPP_COMMIT" "$S/godot-cpp"

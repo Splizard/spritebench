@@ -5,7 +5,7 @@ source "$(dirname "$0")/common.sh"
 proj=$WORK/spritebench_Odin
 rc=0
 
-bash "$BENCH_SCRIPTS_DIR/patch_odin_bindings.sh" "${ODIN_ROOT:-$(odin root)}"
+ODIN=odin bash "$BENCH_SCRIPTS_DIR/odin_bindings.sh" "${ODIN_ROOT:-$(odin root)}" "${GODOT_BIN:-godot}"
 
 case $BENCH_PLATFORM in
     macos)   odinlib=bin/libgdexample.dylib ;;

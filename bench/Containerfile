@@ -17,9 +17,6 @@ ARG DOTNET_VERSION
 # Emscripten used for the C++/Rust web builds. For GDExtension web builds this
 # should ideally match the version the Godot web templates were built with.
 ARG EMSDK_VERSION=latest
-# Pinned commits from spritebench_Odin/readme.md
-ARG TOXIN_COMMIT
-ARG GD_CLASSES_COMMIT
 # The commit the spritebench_cpp/godot-cpp submodule pins (master targets the
 # next Godot dev version and will not load in the 4.8 editor).
 ARG GODOT_CPP_COMMIT
@@ -101,7 +98,7 @@ RUN curl -fsSL "https://download.swift.org/swift-${SWIFT_VERSION}-release/ubuntu
  && mv "/opt/swift-${SWIFT_VERSION}-RELEASE-ubuntu24.04" /opt/swift
 ENV PATH=/opt/swift/usr/bin:$PATH
 
-# Odin + Toxin/GDWrapper/Godot_Odin_Binds bindings --------------------------
+# Odin (bench_odin.sh adds its bindings) ------------------------------------
 RUN set -eux; cd /tmp; \
     curl -fsSLo odin.tar.gz "https://github.com/odin-lang/Odin/releases/download/${ODIN_VERSION}/${ODIN_LINUX_TAR}"; \
     mkdir odin-extract; tar -xzf odin.tar.gz -C odin-extract; \
@@ -111,15 +108,7 @@ RUN set -eux; cd /tmp; \
     ln -s /opt/odin/odin /usr/local/bin/odin; \
     rm -rf /tmp/odin.tar.gz /tmp/odin-extract
 ENV ODIN_ROOT=/opt/odin
-RUN set -x; mkdir -p /opt/odin/shared && cd /tmp \
- && git clone https://github.com/Ferinzz/Toxin.git \
- && git -C Toxin checkout "${TOXIN_COMMIT}" \
- && git clone https://github.com/Ferinzz/Godot_Odin_Binds.git \
- && git -C Godot_Odin_Binds checkout "${GD_CLASSES_COMMIT}" \
- && cp -r Toxin/Toxin Toxin/GDWrapper /opt/odin/shared/ \
- && cp -r Godot_Odin_Binds /opt/odin/shared/Godot_Odin_Binds \
- && rm -rf /tmp/Toxin /tmp/Godot_Odin_Binds \
- || echo "WARNING: Odin bindings setup failed; the odin benchmark will fail (all others unaffected)"
+RUN mkdir -p /opt/odin/shared
 
 # Emscripten (C++/Rust web builds) ------------------------------------------
 RUN git clone --depth=1 https://github.com/emscripten-core/emsdk /opt/emsdk \
@@ -200,14 +189,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libatk1.0-0t64 libatk-bridge2.0-0t64 libpango-1.0-0 libcairo2 \
     libclang-dev \
  && rm -rf /var/lib/apt/lists/*
-
-# The pinned Toxin bindings declare three InputEvent callbacks with the
-# x86-only "fastcall" convention, which refuses to compile for arm64
-# (android); they are Godot C function pointers, so "c" is what they should
-# have been. A late layer (not part of the bindings clone above) so the heavy
-# toolchain layers stay cached; bench_odin.sh re-applies it at bench time for
-# images/Macs provisioned before the fix.
-RUN sed -i 's/proc "fastcall"/proc "c"/' /opt/odin/shared/Toxin/Input/InputEvent.odin || true
 
 # Caches (mount a volume at /cache to persist across runs) ------------------
 ENV CARGO_HOME=/cache/cargo \

@@ -9,8 +9,6 @@ set -euo pipefail
 # Keep these in sync with the ARGs in bench/Containerfile.
 GODOT_VERSION=4.8-stable
 DOTNET_CHANNEL=10.0
-TOXIN_COMMIT=9b4652e
-GD_CLASSES_COMMIT=958d411
 GODOT_CPP_COMMIT=7d69bf214ce5f4bd2a75ce9047f606bdd536e679
 
 ROOT=${SPRITEBENCH_MAC_ROOT:-$HOME/spritebench-bench}
@@ -126,21 +124,13 @@ fi
 
 # Odin's `shared:` collection lives under ODIN_ROOT; build a private root
 # (symlinks to the brew install's base/core/vendor plus our own shared/) so
-# the brew cellar stays untouched. Export ODIN_ROOT=$ROOT/odin-root to use.
-echo "-- odin bindings"
+# the brew cellar stays untouched. Export ODIN_ROOT=$ROOT/odin-root to use;
+# bench_odin.sh puts the bindings there.
+echo "-- odin root"
 odin_real_root=$(odin root)
 mkdir -p "$ROOT/odin-root/shared"
 for d in base core vendor; do
     ln -sfn "$odin_real_root/$d" "$ROOT/odin-root/$d"
 done
-if [ ! -d "$ROOT/odin-root/shared/GDWrapper" ]; then
-    tmp=$(mktemp -d)
-    git clone -q https://github.com/Ferinzz/Toxin.git "$tmp/Toxin"
-    git -C "$tmp/Toxin" checkout -q "$TOXIN_COMMIT"
-    git clone -q https://github.com/Ferinzz/Godot_Odin_Binds.git "$tmp/Godot_Odin_Binds"
-    git -C "$tmp/Godot_Odin_Binds" checkout -q "$GD_CLASSES_COMMIT"
-    cp -R "$tmp/Toxin/Toxin" "$tmp/Toxin/GDWrapper" "$tmp/Godot_Odin_Binds" "$ROOT/odin-root/shared/"
-    rm -rf "$tmp"
-fi
 
 echo "-- setup complete ($ROOT)"

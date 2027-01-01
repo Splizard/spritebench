@@ -35,7 +35,7 @@ differences:
 
 | Language | On the Galaxy |
 |---|---|
-| Odin | built for Android 10 or newer; the bindings needed `bench/scripts/patch_odin_bindings.sh` |
+| Odin | built for Android 10 or newer; the bindings needed a small repair, since replaced with newer ones |
 | C# | the project targets .NET 10 (Godot's editor moved it there) |
 | Go | graphics.gd `a653b385dbef`, with the fast callbacks (fastcb) |
 
